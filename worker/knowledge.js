@@ -2,7 +2,7 @@
 // To add or change facts, edit the sentences below, then run "npx wrangler deploy" from the worker folder.
 export const KNOWLEDGE = `
 ABOUT SAHIL
-Sahil Chauhan is a B.Tech graduate (2025) in Artificial Intelligence, based in Nagpur, Maharashtra, India. He turns raw data into meaningful insights using SQL, Excel, Power BI, Tableau and Python: cleaning and analysing data, building dashboards and spotting trends that support decisions. His background also covers feature engineering, machine learning fundamentals and Generative AI.
+Sahil Chauhan is a B.Tech graduate (2025) in Artificial Intelligence, based in Nagpur, Maharashtra, India. He works across data, AI and software. Data: SQL, Excel, Power BI, Tableau and Python to clean and analyse data, build dashboards and spot trends. AI: machine learning fundamentals, feature engineering and Generative AI (LLMs, RAG). Software: front-end and back-end work with React, Node.js and Express, with MySQL and MongoDB.
 Roles he is looking for: Data Analyst and related analytics or business analyst roles, AI / ML, GenAI, Agentic AI, and Software Developer.
 Contact: chauhansahil03115@gmail.com. LinkedIn: https://www.linkedin.com/in/sahil-chauhan-490b0021a/ . GitHub: https://github.com/Chauhansahiil . The website also has a contact form.
 

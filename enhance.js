@@ -385,7 +385,7 @@ var KB=[
  {k:'hobbies hobby interests interest time cricket badminton games movies books carpentry',a:"Outside work, Sahil enjoys cricket, badminton and video games. He likes watching movies and reading, and does some carpentry work."},
  {k:'team teamwork collaborate collaboration group',a:"Sahil has worked in teams through his internships and through his published research paper, which he co-authored with three classmates and the head of the AI department."},
  {k:'where location live based city nagpur india',a:"Sahil is based in Nagpur, Maharashtra, India."},
- {k:'who about yourself introduce sahil background',a:"Sahil Chauhan is a B.Tech graduate in AI from Nagpur who turns raw data into dashboards and insights using SQL, Excel, Power BI, Tableau and Python. He has three internships, two projects and a published research paper. "+A('#about','More about him')+"."},
+ {k:'who about yourself introduce sahil background',a:"Sahil Chauhan is a B.Tech graduate in AI from Nagpur who works across data, AI and software: SQL, Power BI and Python for analysis and dashboards, machine learning and GenAI, and React and Node.js for web development. He has three internships, two projects and a published research paper. "+A('#about','More about him')+"."},
  {k:'hello hi hey',a:"Hi! Ask me about Sahil's projects, skills, experience, education, or ask for his resume."}
 ];
 var ROLEBTN=[['Data Analyst','a Data Analyst'],['AI / ML','an AI and ML engineer'],['GenAI','GenAI'],['Agentic AI','Agentic AI'],['Software Developer','a Software Developer']];
