@@ -78,27 +78,14 @@ function frame(){tick=false;
     its.forEach(function(it){it.classList.toggle('active',inView&&bd<innerHeight*.6&&it===best)})}}
 addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(frame)}},{passive:true});addEventListener('resize',frame);frame();
 
-/* ---------- role focus: pick a role to highlight the most relevant work and get the matching resume ---------- */
-var FOCUS_ROLES={
- data:{label:'Data Analyst',kw:['customer trends','kulturehire','accenture','data analysis with python','analysis & visualization','data preparation','data analytics','statistics','pandas']},
- ai:{label:'AI / GenAI',kw:['ml & ai','nvidia','deep learning','artificial intelligence','machine learning','neural','genai','llm']},
- software:{label:'Software Developer',kw:['secure banking','blockchain','tenet','full stack','ethereum','devops','programming','databases','codesoft']}};
+/* ---------- resume by role: choose a role, then the matching Download button appears ---------- */
+var FOCUS_ROLES={data:{label:'Data Analyst'},ai:{label:'AI / GenAI'},software:{label:'Software Developer'}};
 var roleNow='';
-function focusUnits(){var u=[];
- [['.services .card',1],['.experience-item',1],['.cert-card',0],['.course-panel',0]].forEach(function(g){$$(g[0]).forEach(function(el){u.push({els:[el],text:el.textContent.toLowerCase(),badge:g[1]})})});
- $$('.skills .group-label').forEach(function(lab){var t=lab.nextElementSibling,els=[lab];if(t)els.push(t);u.push({els:els,text:(lab.textContent+' '+(t?t.textContent:'')).toLowerCase(),badge:0})});
- return u}
-function applyRole(){var on=!!roleNow,keys=on?FOCUS_ROLES[roleNow].kw:[];
- $$('.role-pick').forEach(function(p){$$('button[data-role]',p).forEach(function(b){var a=b.getAttribute('data-role')===roleNow;b.classList.toggle('on',a);b.setAttribute('aria-pressed',a?'true':'false')});var rs=$('.rp-reset',p);if(rs)rs.hidden=!on});
- document.documentElement.setAttribute('data-role',roleNow);
- $$('[data-resume]').forEach(function(a){a.href=rurl(roleNow);a.textContent='Download Resume'+(on&&C.ROLE_RESUMES?' ('+FOCUS_ROLES[roleNow].label+')':'')});
- var groups={};focusUnits().forEach(function(u){u.m=keys.some(function(k){return u.text.indexOf(k)>-1});var key=u.els[0].className.split(' ')[0]||'x';(groups[key]=groups[key]||[]).push(u)});
- Object.keys(groups).forEach(function(k){var g=groups[k],any=g.some(function(u){return u.m});
-  g.forEach(function(u){var match=on&&any&&u.m,dim=on&&any&&!u.m;
-   u.els.forEach(function(el){el.classList.toggle('role-match',match);el.classList.toggle('role-dim',dim)});
-   if(u.badge){var el=u.els[0],b=$('.rel-badge',el);if(match&&!b){b=document.createElement('span');b.className='rel-badge';b.textContent='Most relevant';el.insertBefore(b,el.firstChild)}else if(!match&&b)b.parentNode.removeChild(b)}})})}
+function applyRole(){var on=!!roleNow;
+ $$('.role-pick').forEach(function(p){$$('button[data-role]',p).forEach(function(b){var a=b.getAttribute('data-role')===roleNow;b.classList.toggle('on',a);b.setAttribute('aria-pressed',a?'true':'false')})});
+ $$('[data-resume]').forEach(function(a){a.hidden=!on;a.href=rurl(roleNow);a.textContent='Download Resume'+(on&&C.ROLE_RESUMES?' ('+FOCUS_ROLES[roleNow].label+')':'')})}
 function setRole(r){roleNow=(r&&FOCUS_ROLES[r]&&roleNow!==r)?r:'';applyRole()}
-document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('.role-pick button');if(!b)return;if(b.classList.contains('rp-reset'))setRole('');else setRole(b.getAttribute('data-role'))});
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('.role-pick button');if(b)setRole(b.getAttribute('data-role'))});
 
 /* ---------- job fit checker (runs only in the browser, nothing is sent) ---------- */
 var SKILLDATA=null;
