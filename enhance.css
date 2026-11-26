@@ -374,3 +374,14 @@ body.ai-open .scroll-up-btn{display:none!important}
 .about .about-btns a[data-resume][hidden]{display:none!important}
 .about .about-btns a[data-resume]:not([hidden]){animation:fitPop .4s cubic-bezier(.2,1.3,.4,1)}
 @media(max-width:500px){.about .role-pick>span{width:100%}.about .role-pick button{font-size:14px;padding:10px 18px}}
+
+/* ===== v19: Book a call card (Contact section) ===== */
+.contact .book-card{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:22px;padding:18px 20px;border-radius:22px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(135deg,rgba(220,20,60,.2),rgba(255,255,255,.04));box-shadow:0 20px 44px -26px rgba(220,20,60,.7);transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .3s}
+.contact .book-card:hover{transform:translateY(-4px);border-color:rgba(220,20,60,.6)}
+.contact .book-card[hidden]{display:none!important}
+.book-ic{flex:none;width:48px;height:48px;border-radius:16px;display:grid;place-items:center;color:#fff;font-size:20px;background:linear-gradient(135deg,#ff3b63,crimson 60%,#8f0026);box-shadow:0 10px 24px -8px crimson}
+.book-tx{flex:1 1 180px;min-width:0}
+.book-tx strong{display:block;font:600 16px 'Poppins',sans-serif;color:#fff}
+.book-tx span{display:block;font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.65);margin-top:2px}
+.book-card .pillbtn{font-size:15px;padding:11px 24px}
+@media(max-width:500px){.book-card .pillbtn{width:100%}}
