@@ -7,7 +7,9 @@ var mouse={x:innerWidth/2,y:innerHeight/2};
 var resume=C.RESUME_URL||(C.WORKER_URL?C.WORKER_URL+'/resume':'#contact');
 function bookUrl(){var u=String(C.BOOKING_URL||'').trim();return/^https:\/\/[^\s"'<>]+$/.test(u)?u:''}
 (function(){var u=bookUrl();$$('[data-book]').forEach(function(a){if(u)a.href=u});$$('[data-book-wrap]').forEach(function(w){w.hidden=!u})})();
-function rurl(role){if(C.RESUME_URL)return C.RESUME_URL;if(!C.WORKER_URL)return'#contact';return C.WORKER_URL+'/resume'+(C.ROLE_RESUMES&&role?'?role='+role:'')}
+var RES_AVAIL=null;
+function rurl(role){if(C.RESUME_URL)return C.RESUME_URL;if(!C.WORKER_URL)return'#contact';return C.WORKER_URL+'/resume'+(role?'?role='+encodeURIComponent(role):'')}
+function roleHas(r){return !!r&&(C.ROLE_RESUMES===true||!!(RES_AVAIL&&RES_AVAIL[r]))}
 $$('[data-resume]').forEach(function(a){a.href=resume;if(resume[0]!=='#'){a.target='_blank';a.rel='noopener'}});
 
 /* cursor glow */
@@ -85,7 +87,8 @@ var FOCUS_ROLES={data:{label:'Data Analyst'},ai:{label:'AI / GenAI'},software:{l
 var roleNow='';
 function applyRole(){var on=!!roleNow;
  $$('.role-pick').forEach(function(p){$$('button[data-role]',p).forEach(function(b){var a=b.getAttribute('data-role')===roleNow;b.classList.toggle('on',a);b.setAttribute('aria-pressed',a?'true':'false')})});
- $$('[data-resume]').forEach(function(a){a.hidden=!on;a.href=rurl(roleNow);a.textContent='Download Resume'+(on&&C.ROLE_RESUMES?' ('+FOCUS_ROLES[roleNow].label+')':'')})}
+ $$('[data-resume]').forEach(function(a){a.hidden=!on;a.href=rurl(roleNow);a.textContent='Download Resume'+(on&&roleHas(roleNow)?' ('+FOCUS_ROLES[roleNow].label+')':'')})}
+if(C.WORKER_URL&&!C.RESUME_URL&&typeof fetch==='function'){fetch(C.WORKER_URL+'/resumes').then(function(r){return r.ok?r.json():null}).then(function(j){if(j){RES_AVAIL=j;applyRole()}}).catch(function(){})}
 function setRole(r){roleNow=(r&&FOCUS_ROLES[r]&&roleNow!==r)?r:'';applyRole()}
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('.role-pick button');if(b)setRole(b.getAttribute('data-role'))});
 
@@ -252,7 +255,7 @@ var SKILLDATA=null;
  var last=null,fitRole='';
  function famOf(hit){var F={data:/^(SQL|Power BI|Tableau|Excel|Data analysis|Reporting|Statistics|Data visualization|Data cleaning)/,ai:/^(GenAI|Machine learning|Deep learning|NLP|Computer vision|Reinforcement)/,software:/^(JavaScript|Node|REST|MongoDB|Git|Object-oriented|CI\/CD|AWS|Snowflake)/},best='',n=0;for(var k in F){var c=hit.filter(function(s){return F[k].test(s[0])}).length;if(c>n){n=c;best=k}}return best}
  function roleResume(r){return typeof rurl==='function'?rurl(r):resume}
- function roleLabel(r){return(typeof C!=='undefined'&&C.ROLE_RESUMES&&r&&typeof FOCUS_ROLES!=='undefined'&&FOCUS_ROLES[r])?' ('+FOCUS_ROLES[r].label+')':''}
+ function roleLabel(r){return(typeof roleHas==='function'&&roleHas(r)&&typeof FOCUS_ROLES!=='undefined'&&FOCUS_ROLES[r])?' ('+FOCUS_ROLES[r].label+')':''}
  function reportHtml(){return'<div class="fit-share"><span>Share this result</span><button type="button" class="pillbtn" id="fit-copy">Copy summary</button><button type="button" class="pillbtn ghost" id="fit-pdf">Save as PDF</button></div>'}
  function unesc(s){return String(s).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&')}
  function today(){return new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}
@@ -348,8 +351,43 @@ var SKILLDATA=null;
 /* ---------- AI assistant (answers come from your own portfolio content) ---------- */
 var A=function(h,t){return'<a href="'+h+'"'+(h[0]==='#'?'':' target="_blank" rel="noopener"')+'>'+t+'</a>'};
 var GH='https://github.com/Chauhansahiil',LI='https://www.linkedin.com/in/sahil-chauhan-490b0021a/';
-function bookAnswer(){var u=bookUrl();return u?"You can book a free 15-minute call with Sahil here: "+A(u,'Book a call')+". If none of the times suit you, send a message through the "+A('#contact','contact form')+".":"Sahil doesn't have an online booking page yet, so please "+A('#contact','send a message through the contact form')+" and he will reply to arrange a time."}
-function resumeAnswer(){if(C.ROLE_RESUMES&&C.WORKER_URL&&!C.RESUME_URL)return"Here are Sahil's resumes by role: "+A(rurl('data'),'Data Analyst')+", "+A(rurl('ai'),'AI / GenAI')+" or "+A(rurl('software'),'Software Developer')+".";return"Here is Sahil's resume: "+A(resume,'Download resume')}
+function bookAnswer(kind){var u=bookUrl(),B=u?A(u,'Book a call'):'',CF=A('#contact','contact form');
+ if(!u)return"Sahil doesn't have an online booking page yet, so please "+A('#contact','send a message through the contact form')+" and he will reply to arrange a time.";
+ var T={
+  general:"You can book a free 15-minute call with Sahil here: "+B+". If none of the times suit you, send a message through the "+CF+".",
+  callhim:"Sahil's phone number isn't listed on the portfolio. The easiest way to speak with him is to "+A(u,'book a free 15-minute call')+".",
+  duration:"The call is 15 minutes, a short introduction. "+B+".",
+  free:"Yes, booking is free. "+B+".",
+  purpose:"It's a quick introduction: the role you are hiring for, how Sahil's projects and skills fit, his availability and the next steps. No preparation is needed, but if you have a job description you can try it in the "+A('#fit','Check the fit')+" section first. "+B+".",
+  where:"The meeting details, including how to join, are shown on the booking page and in your confirmation email. "+B+".",
+  tz:"The booking page shows the available times in your own time zone. Sahil is based in Nagpur, India (IST). "+B+".",
+  resched:"After you book, you should get a confirmation email with the meeting details and links to reschedule or cancel. If you have any trouble, message Sahil through the "+CF+".",
+  noslots:"If none of the times suit you, send a message through the "+CF+" with a few times that work for you, and Sahil will reply.",
+  interview:"The 15-minute call is meant as a quick introduction. For a longer or formal interview, please message Sahil through the "+CF+" to arrange it, or "+A(u,'book a call')+" first.",
+  lang:"Sahil speaks English, Hindi and Marathi. "+B+".",
+  privacy:"To book, you give your name and email to the booking service so it can confirm the time, and Sahil sees the details you enter on the booking page. "+B+".",
+  who:"The call is with Sahil himself. "+B+"."};
+ return T[kind]||T.general}
+var BOOKCTX=[/\bbooking\b/,/\b(?:when|after|before|once|if) (?:i|you|we) book\b/,/\b(?:calls?|meetings?|slots?|appointments?)\b/,/book(?:ing|ed)?\b.{0,25}\b(?:call|meeting|slot|time|session|appointment|interview|chat|talk)|(?:call|meeting|slot|session|appointment|interview|chat|talk)\b.{0,25}\bbook/,/booking (?:link|page|calendar)/,/\bcalendly\b|\bcal\.com\b/,/\b(?:15|fifteen)[- ]?min/,/talk to (?:him|sahil)|speak (?:to|with) (?:him|sahil)|meet (?:him|sahil)/,/available for (?:a )?(?:call|meeting|chat|interview)/];
+var BOOKQ=[['callhim',/(?:call|ring|phone|dial) (?:him|sahil)|phone call/],
+ ['resched',/cancel|resched\w*|postpone|move (?:the|my) (?:call|meeting|booking)|change (?:the|my) (?:time|slot|booking)|confirmation|after (?:i )?book|what happens after/],
+ ['noslots',/no (?:slots?|times?)|none of the (?:times|slots)|can.?t find (?:a )?(?:time|slot)|cannot find|unable to (?:book|find)|not able to book|slots? (?:are )?(?:full|taken|unavailable)|no availability/],
+ ['duration',/how long|duration|how many min|length of/],
+ ['tz',/time ?zone|\bist\b|india time|what time|which time|working hours|office hours|timings?|available (?:times|slots)|free (?:slots?|times?)|when (?:is|are) (?:he|sahil) (?:free|available)/],
+ ['free',/\bfree\b|\bcost\b|\bprice\b|\bcharge\w*|\bpaid\b|\bfee\b|how much/],
+ ['where',/platform|zoom|google meet|microsoft teams|\bteams\b|video|in[- ]person|offline|where (?:will|is|does|do)|how (?:will|do) (?:we|i) (?:join|connect|meet)/],
+ ['interview',/interview|formal|technical round|screening/],
+ ['purpose',/discuss|agenda|topics?|purpose|prepare|preparation|expect|bring|talk about|speak about|chat about|why (?:should|would) .{0,15}(?:book|call)|what (?:is|will|happens|do|would) .{0,30}(?:call|meeting)/],
+ ['lang',/language|english|hindi|marathi/],
+ ['privacy',/privacy|my data|my details|my email|share my|personal (?:data|information)/],
+ ['who',/who (?:is|will|do|would|am i)\b/]];
+function bookIntent(q){var s=q.toLowerCase();
+ if(!BOOKCTX.some(function(r){return r.test(s)}))return'';
+ if(/call cent(?:er|re)|cold call|telecall|customer call/.test(s))return'';
+ if(/phone|mobile|whatsapp|\bnumber\b/.test(s)&&!/book|schedul|slot|calendly/.test(s))return'';
+ for(var i=0;i<BOOKQ.length;i++)if(BOOKQ[i][0]&&BOOKQ[i][1].test(s))return bookAnswer(BOOKQ[i][0]);
+ return bookAnswer('general')}
+function resumeAnswer(){var L={data:'Data Analyst',ai:'AI / GenAI',software:'Software Developer'},rs=['data','ai','software'].filter(roleHas);if(C.WORKER_URL&&!C.RESUME_URL&&rs.length)return"Here are Sahil's resumes by role: "+rs.map(function(r){return A(rurl(r),L[r])}).join(', ')+". His general resume is here too: "+A(resume,'Download resume')+".";return"Here is Sahil's resume: "+A(resume,'Download resume')}
 var REPO=GH+'/Customer-Trends-Analysis-using-SQL-Python-and-Power-BI',PAPER='https://ijirt.org/publishedpaper/IJIRT170787_PAPER.pdf',ELEV=GH+'/Elevate-lms';
 var KB=[
  {k:'resume cv download pdf',det:1,a:resumeAnswer()},
@@ -402,6 +440,7 @@ function roleOf(s){if(/agentic|agent/.test(s))return'ag';if(/genai|gen ai|genera
 function future(q){var s=q.toLowerCase();if(!/see (him|himself|yourself)|3 to 5|5 years|five years|three years|3 years|next few years|future|goals?|aspir|ambition|long.?term/.test(s))return'';var r=roleOf(s);if(r)return ROLES[r];
   return'Happy to share. Which role do you have in mind? '+ROLEBTN.map(function(b){return'<button type="button" class="rolebtn" data-q="Where does he see himself in 3 to 5 years as '+b[1]+'?">'+b[0]+'</button>'}).join(' ')}
 var CH=['Why hire Sahil?','Best project','Availability','Get his resume','Match a job description','How can I contact him?'];
+if(bookUrl())CH.splice(3,0,'Book a call');
 var NOPE={looker:'Power BI for dashboards',qlik:'Power BI for dashboards',azure:'AWS and Snowflake',gcp:'AWS and Snowflake',bigquery:'Snowflake and SQL',redshift:'Snowflake and SQL',spark:'Python, Pandas and SQL',pyspark:'Python, Pandas and SQL',hadoop:'SQL and Snowflake',kafka:'Python and REST APIs',airflow:'Python and CI/CD',dbt:'SQL and Snowflake',docker:'CI/CD and AWS',kubernetes:'CI/CD and AWS',scala:'Python and R',matlab:'Python and R',sas:'Python and R',spss:'Python and R'};
 function toolCheck(q){var w=q.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/);for(var i=0;i<w.length;i++)if(NOPE[w[i]])return w[i].charAt(0).toUpperCase()+w[i].slice(1)+' is not on Sahil\'s skills list yet. The closest he works with is '+NOPE[w[i]]+'. '+A('#Skills','See his skills')+'.';return''}
 var GAPANS="Sahil has not listed big-data and cloud tools such as Spark, Kafka, Airflow, Azure or Google Cloud, and he is still building experience with very large real-world datasets.";
@@ -425,9 +464,8 @@ var INTENTS=[
  [/(?:when|what date|which month|how long|how many months|date|timeline|duration).{0,40}(?:project|app|system|dashboard|paper|research)|(?:project|app|system|dashboard|paper|research).{0,40}(?:when|date|timeline|duration|how long)|(?:start|started|began|begin|completed|finished).{0,40}(?:project|banking|blockchain|customer trends|dashboard)/i,"His portfolio doesn't give start or completion dates for the projects. The blockchain banking work was published as a research paper in IJIRT in December 2024 ("+A(PAPER,'read the paper')+"), and both projects are public on GitHub: "+A(GH,'github.com/Chauhansahiil')+"."],
  [/graduat|passed out|pass ?out|passout|(?:complete|completed|completing|finish|finished|finishing)\b.{0,25}(?:b\.?tech|btech|degree|engineering|college|studies)|(?:b\.?tech|btech|degree).{0,25}(?:complete|completed|finish|finished|year)|which year.{0,20}(?:b\.?tech|btech|degree|college)|year of (?:passing|graduation)|passing year|graduation year/i,"Sahil graduated in 2025. He completed his B.Tech in Artificial Intelligence at G H Raisoni College of Engineering and Management, Nagpur (2021 \u2013 2025) with a CGPA of 6.96 / 10, after scoring 77% in XII (HSC) at Sindhu College in 2021."],
  [/\bfresher\b|how many years|years of experience|how much experience|total experience|work(?:ing)? experience|full[- ]?time (?:job|experience|role)|currently (?:working|employed)|current (?:job|employer|company|status|position)|is he (?:working|employed|experienced)/i,"Sahil graduated in 2025 and is open to Data Analyst, GenAI and Software Developer roles. His portfolio lists three internships (Data Analyst at KultureHire, Full Stack Developer at Tenet and Python Programming at CodeSoft) and no full-time roles. It doesn't state his current employment status, so please ask him directly if you need that."],
- [/\b(?:book|booking|schedule|arrange|set up|fix)\b.{0,25}\b(?:call|meeting|interview|chat|talk|slot|time)\b|\b(?:call|meeting|interview|chat|talk)\b.{0,25}\b(?:book|booking|schedule|arrange)\b|\bcalendly\b|\bcal\.com\b|\b(?:15|fifteen)[- ]?min(?:ute)?s?\b|talk to (?:him|sahil)|speak (?:to|with) (?:him|sahil)|meet (?:him|sahil)|available for (?:a )?(?:call|meeting|chat|interview)/i,bookAnswer()],
  [/e-?mail/i,"Email: chauhansahil03115@gmail.com. You can also use the "+A('#contact','contact form')+" or find him on "+A(LI,'LinkedIn')+"."],
- [/\b(?:phone|mobile|whatsapp|call)\b|contact number|home address|postal address|residential|hometown|home town/i,"His phone number isn't listed on the portfolio. You can reach him at chauhansahil03115@gmail.com, through the "+A('#contact','contact form')+", or on "+A(LI,'LinkedIn')+"."],
+ [/\b(?:phone|mobile|whatsapp|call(?!\s+cent))\b|contact number|home address|postal address|residential|hometown|home town/i,"His phone number isn't listed on the portfolio. You can reach him at chauhansahil03115@gmail.com, through the "+A('#contact','contact form')+", or on "+A(LI,'LinkedIn')+"."],
  [/\bage\b|how old|date of birth|\bdob\b|birthday|married|marital|\bwife\b|girlfriend|boyfriend|religion|\bcaste\b|politic|parents|\bfather\b|\bheight\b|\bweight\b/i,"Personal details like that aren't shared on Sahil's portfolio. I can help with his professional background, or you can "+A('#contact','contact him directly')+"."],
  [/linkedin|github|git hub|social media|profile link|portfolio link/i,"You can find Sahil on "+A(GH,'GitHub')+" and "+A(LI,'LinkedIn')+"."],
  [/night shift|rotational shift|\bshifts?\b|\btravel|service bond|\bbond\b|weekend/i,"His portfolio doesn't cover shift timings, travel or service-bond preferences, so please ask him directly through the "+A('#contact','contact form')+"."],
@@ -445,12 +483,13 @@ function skillQ(q){var D=SKILLDATA;if(!D)return'';
  miss.slice(0,3).forEach(function(m){p.push(m[0]+' is not on his skills list'+(m[2]?'; the closest he works with is '+m[2]:'')+'.')});
  return(hit.length?'Yes. ':'')+p.join(' ')}
 function route(q){var r=pick(TALK,q);if(r)return{a:r};
+ r=bookIntent(q);if(r)return{a:r};
  if(gapsQ(q))return{a:GAPANS};
  r=skillQ(q);if(r)return{a:r};
  r=pick(INTENTS,q);if(r)return{a:r};
  r=future(q);if(r)return{a:r};
  var hit=match(q);
- if(hit&&(hit.det||matchScore>=2))return{a:hit.a,hit:hit};
+ if(hit&&(hit.det||matchScore>=2)){var ans=/^resume cv/.test(hit.k)?resumeAnswer():hit.a;return{a:ans,hit:hit}}
  return{a:'',hit:hit}}
 function ask(q){q=q.trim();if(!q)return;add(q,true);var t=add('<span class="dots"><i></i><i></i><i></i></span>');
   function say(h){setTimeout(function(){t.innerHTML=h;msgs.scrollTop=msgs.scrollHeight},calm?0:300)}

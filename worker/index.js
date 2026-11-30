@@ -47,6 +47,11 @@ export default {
 
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
 
+    if (url.pathname === "/resumes" && req.method === "GET") {
+      // Which resumes are set up (true/false only, never the links).
+      return reply({ general: !!env.RESUME_URL, data: !!env.RESUME_URL_DATA, ai: !!env.RESUME_URL_AI, software: !!env.RESUME_URL_SOFTWARE });
+    }
+
     if (url.pathname === "/resume" && req.method === "GET") {
       // Optional role-specific resumes: RESUME_URL_DATA, RESUME_URL_AI, RESUME_URL_SOFTWARE. Falls back to RESUME_URL.
       const role = (url.searchParams.get("role") || "").toLowerCase();

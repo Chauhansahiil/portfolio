@@ -5,9 +5,13 @@
 var fs=require('fs'),path=require('path');
 var src=fs.readFileSync(path.join(__dirname,'..','enhance.js'),'utf8');
 var code=src.slice(src.indexOf('/* ---------- job fit checker'),src.indexOf('function ask(q)'));
-var els={};function mk(id){return els[id]||(els[id]={value:'',innerHTML:'',hidden:true,textContent:'',scrollIntoView:function(){},addEventListener:function(){},onclick:null})}
-var $=function(s){return mk(s)},$$=function(){return[]},calm=true,resume='RESUME',openAI=function(){},C={},document={};
-eval(code);
+function make(C){
+var els={};function mk(id){return els[id]||(els[id]={value:'',innerHTML:'',hidden:false,textContent:'',scrollIntoView:function(){},addEventListener:function(){},onclick:null})}
+var $=function(s){return mk(s)},$$=function(){return[]},calm=true,resume='RESUME',openAI=function(){},document={};
+var roleHas=function(r){return C.ROLE_RESUMES===true},rurl=function(role){return'https://api.example/resume'+(role?'?role='+role:'')};
+var bookUrl=function(){var u=String(C.BOOKING_URL||'').trim();return/^https:\/\/[^\s"'<>]+$/.test(u)?u:''};
+eval(code);return route}
+var route=make({}),routeBook=make({BOOKING_URL:'https://cal.com/sahil/15min'}),routeRoles=make({WORKER_URL:'https://api.example',ROLE_RESUMES:true});
 function plain(h){return h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ')}
 var T=[
  ['Hello','Ask me about'],['hi','Ask me about'],['Thanks!',"You're welcome"],['ok bye','Thanks for stopping by'],
@@ -25,9 +29,18 @@ var T=[
  ['Where does he see himself in 5 years?','Which role'],['Where does he see himself in 3 to 5 years as a Data Analyst?','dependable data analyst'],
  ['what are his hobbies','cricket'],['what languages does he speak','Marathi'],['What are his certifications','Accenture'],['Why should we hire him','Three reasons'],
  ['What are his skills?','Analysis:'],['What did he do at KultureHire?','pivot table'],['Which college did he study in?','Raisoni'],['Any backlogs?','backlogs'],
+ ['Can I schedule a call with him?',"doesn't have an online booking page"],['How can I book a meeting','contact form'],['Is he available for a call?','booking page'],['Can I talk to him?','booking page'],['do you use calendly?','booking page'],['what is his work schedule','AI'],
  ['Explain quantum physics','AI'],['What is the weather today','AI']];
-var bad=0;
+var bad=0,CNT=0;
 T.forEach(function(t){var r=route(t[0]),out=plain(r.a||'');
  var ok=t[1]==='AI'?(!r.a):(out.indexOf(t[1])>=0||(!r.a&&r.hit&&plain(r.hit.a).indexOf(t[1])>=0));
  console.log((ok?'PASS ':'FAIL ')+t[0]+(ok?'':'  -> '+(r.a?out.slice(0,140):'(AI) fallback hit: '+(r.hit?r.hit.k.split(' ')[0]:'none'))));if(!ok)bad++});
-console.log(bad?bad+' of '+T.length+' failed':'All '+T.length+' questions passed');process.exit(bad?1:0);
+[['Can I schedule a call with him?','https://cal.com/sahil/15min'],['How do I book a call?','free 15-minute call'],['Book a call','free 15-minute call'],['How can i book a call with him','free 15-minute call'],
+ ['How long is the call?','The call is 15 minutes'],['Is the call free?','booking is free'],['Is booking free?','booking is free'],['What will we talk about on the call?','quick introduction'],['What should I prepare for the meeting?','quick introduction'],
+ ['Will the call be on Google Meet or Zoom?','meeting details'],['What time zone are the slots in?','your own time zone'],['Any free slots this week?','your own time zone'],
+ ['Can I reschedule or cancel the call?','reschedule or cancel'],['What happens after I book?','confirmation email'],['I cannot find a slot that works','few times that work'],
+ ['Is the call a formal interview?','formal interview'],['Which language will the call be in?','English, Hindi and Marathi'],['Is my data safe when I book?','name and email'],
+ ['Who will I be talking to on the call?','with Sahil himself'],['Can I call him?',"isn't listed"],['Can I speak to him on the phone?',"isn't listed"],['What is his phone number?',"isn't listed"],
+ ['Is he available for a call?','free 15-minute call'],['Can I meet him?','free 15-minute call'],['do you use calendly?','free 15-minute call'],['What is his work schedule','AI'],['Does he have call center experience?','AI']].forEach(function(q){var r=routeBook(q[0]),out=plain(r.a||'');var ok=q[1]==='AI'?!r.a:(out.indexOf(q[1])>=0||(r.a||'').indexOf(q[1])>=0);console.log((ok?'PASS ':'FAIL ')+'[with booking link] '+q[0]+(ok?'':'  -> '+out.slice(0,160)));if(!ok)bad++;CNT++});
+[['Get his resume','resumes by role'],['What is his resume for AI?','role=ai']].forEach(function(q){var r=routeRoles(q[0]),h=(r.a||'');var ok=h.indexOf(q[1])>=0&&(q[0]!=='Get his resume'||(h.indexOf('Data Analyst')>0&&h.indexOf('Software Developer')>0));console.log((ok?'PASS ':'FAIL ')+'[role resumes set up] '+q[0]+(ok?'':'  -> '+plain(h).slice(0,160)));if(!ok)bad++;CNT++});
+console.log(bad?bad+' checks failed':'All '+(T.length+CNT)+' questions passed');process.exit(bad?1:0);

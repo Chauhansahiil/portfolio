@@ -385,3 +385,11 @@ body.ai-open .scroll-up-btn{display:none!important}
 .book-tx span{display:block;font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.65);margin-top:2px}
 .book-card .pillbtn{font-size:15px;padding:11px 24px}
 @media(max-width:500px){.book-card .pillbtn{width:100%}}
+
+/* ===== v20: Book a call button next to Hire me ===== */
+.home .home-content a.book-hero{background:rgba(12,12,16,.68);border:1px solid rgba(255,255,255,.7);color:#fff;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 12px 30px -10px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.2);text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.home .home-content a.book-hero::after{content:none}
+.home .home-content a.book-hero i{font-size:.85em;color:#ff8fa3;transition:color .3s}
+.home .home-content a.book-hero:hover{background:linear-gradient(135deg,#ff3b63,crimson);border-color:transparent}
+.home .home-content a.book-hero:hover i{color:#fff}
+.home .home-content a[hidden]{display:none!important}
