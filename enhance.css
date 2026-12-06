@@ -393,3 +393,31 @@ body.ai-open .scroll-up-btn{display:none!important}
 .home .home-content a.book-hero:hover{background:linear-gradient(135deg,#ff3b63,crimson);border-color:transparent}
 .home .home-content a.book-hero:hover i{color:#fff}
 .home .home-content a[hidden]{display:none!important}
+
+/* ===== v21: Currently learning strip ===== */
+.learning{background:#fff;padding:10px 0 70px;position:relative}
+.learning[hidden]{display:none}
+.learn-card{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr auto;gap:28px;align-items:center;max-width:1000px;margin:0 auto;padding:30px 34px;border-radius:30px;color:#fff;background:radial-gradient(120% 140% at 0% 0%,rgba(220,20,60,.38),transparent 55%),radial-gradient(90% 120% at 100% 100%,rgba(80,110,255,.18),transparent 60%),#140a10;border:1px solid rgba(255,255,255,.08);box-shadow:0 30px 70px -30px rgba(220,20,60,.55)}
+.learn-card::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:40px 40px;-webkit-mask-image:linear-gradient(90deg,#000,transparent 80%);mask-image:linear-gradient(90deg,#000,transparent 80%)}
+.learn-card>*{position:relative}
+.learn-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.learn-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font:500 13px 'Poppins',sans-serif;color:#ffb3c1;background:rgba(220,20,60,.18);border:1px solid rgba(255,59,99,.5)}
+.learn-pill i{width:8px;height:8px;border-radius:50%;background:#ff3b63;animation:learnPing 2s infinite}
+@keyframes learnPing{0%{box-shadow:0 0 0 0 rgba(255,59,99,.7)}70%,100%{box-shadow:0 0 0 10px transparent}}
+.learn-plat{font:500 12.5px 'Poppins',sans-serif;color:rgba(255,255,255,.75);padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.2)}
+.learn-title{font:600 clamp(20px,2.6vw,28px)/1.3 'Ubuntu','Poppins',sans-serif;margin:0 0 8px;color:#fff}
+.learn-prog{font:400 15px/1.5 'Poppins',sans-serif;color:rgba(255,255,255,.75);margin:0 0 6px}
+.learn-prog b{color:#fff;font-weight:500}
+.learn-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;max-width:420px;margin-top:10px}
+.learn-bar span{display:block;height:100%;width:var(--w);border-radius:inherit;background:linear-gradient(90deg,#ff3b63,crimson);box-shadow:0 0 14px crimson;transform-origin:left;animation:learnFill 1.6s cubic-bezier(.2,.8,.2,1)}
+@keyframes learnFill{from{transform:scaleX(0)}}
+.learn-count{font-size:12.5px;color:rgba(255,255,255,.55);margin:6px 0 0}
+.learn-tags{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0}
+.learn-tags li{padding:6px 14px;border-radius:999px;font:500 13px 'Poppins',sans-serif;color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);transition:transform .3s,background .3s,border-color .3s}
+.learn-tags li:hover{transform:translateY(-3px);background:linear-gradient(135deg,#ff3b63,crimson);border-color:transparent}
+.learn-side{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.learn-badge{width:116px;height:116px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.14),rgba(255,255,255,.02));border:2px solid rgba(255,59,99,.7);box-shadow:0 0 0 8px rgba(220,20,60,.12),0 18px 40px -16px crimson}
+.learn-badge span{font:500 11px 'Poppins',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.65)}
+.learn-badge b{font:700 40px/1 'Ubuntu','Poppins',sans-serif;color:#fff}
+.learn-side small{font-size:12px;color:rgba(255,255,255,.5)}
+@media(max-width:720px){.learn-card{grid-template-columns:1fr;padding:24px 22px}.learn-side{flex-direction:row;justify-content:flex-start;flex-wrap:wrap}.learn-badge{width:92px;height:92px}.learn-badge b{font-size:32px}}

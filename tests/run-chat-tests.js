@@ -8,10 +8,11 @@ var code=src.slice(src.indexOf('/* ---------- job fit checker'),src.indexOf('fun
 function make(C){
 var els={};function mk(id){return els[id]||(els[id]={value:'',innerHTML:'',hidden:false,textContent:'',scrollIntoView:function(){},addEventListener:function(){},onclick:null})}
 var $=function(s){return mk(s)},$$=function(){return[]},calm=true,resume='RESUME',openAI=function(){},document={};
+var window={LEARNING:C.LEARNING};
 var roleHas=function(r){return C.ROLE_RESUMES===true},rurl=function(role){return'https://api.example/resume'+(role?'?role='+role:'')};
 var bookUrl=function(){var u=String(C.BOOKING_URL||'').trim();return/^https:\/\/[^\s"'<>]+$/.test(u)?u:''};
 eval(code);return route}
-var route=make({}),routeBook=make({BOOKING_URL:'https://cal.com/sahil/15min'}),routeRoles=make({WORKER_URL:'https://api.example',ROLE_RESUMES:true});
+var route=make({}),routeBook=make({BOOKING_URL:'https://cal.com/sahil/15min'}),routeRoles=make({WORKER_URL:'https://api.example',ROLE_RESUMES:true}),routeLearn=make({LEARNING:{title:'Complete Data Analyst Bootcamp: From Basics to Advanced',platform:'Udemy',url:'https://www.udemy.com/course/x',completedThrough:'Section 13: SQL basic questions',covers:['Python','Statistics','SQL Server','Power BI']}});
 function plain(h){return h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ')}
 var T=[
  ['Hello','Ask me about'],['hi','Ask me about'],['Thanks!',"You're welcome"],['ok bye','Thanks for stopping by'],
@@ -43,4 +44,7 @@ T.forEach(function(t){var r=route(t[0]),out=plain(r.a||'');
  ['Who will I be talking to on the call?','with Sahil himself'],['Can I call him?',"isn't listed"],['Can I speak to him on the phone?',"isn't listed"],['What is his phone number?',"isn't listed"],
  ['Is he available for a call?','free 15-minute call'],['Can I meet him?','free 15-minute call'],['do you use calendly?','free 15-minute call'],['What is his work schedule','AI'],['Does he have call center experience?','AI']].forEach(function(q){var r=routeBook(q[0]),out=plain(r.a||'');var ok=q[1]==='AI'?!r.a:(out.indexOf(q[1])>=0||(r.a||'').indexOf(q[1])>=0);console.log((ok?'PASS ':'FAIL ')+'[with booking link] '+q[0]+(ok?'':'  -> '+out.slice(0,160)));if(!ok)bad++;CNT++});
 [['Get his resume','resumes by role'],['What is his resume for AI?','role=ai']].forEach(function(q){var r=routeRoles(q[0]),h=(r.a||'');var ok=h.indexOf(q[1])>=0&&(q[0]!=='Get his resume'||(h.indexOf('Data Analyst')>0&&h.indexOf('Software Developer')>0));console.log((ok?'PASS ':'FAIL ')+'[role resumes set up] '+q[0]+(ok?'':'  -> '+plain(h).slice(0,160)));if(!ok)bad++;CNT++});
+[['What is he learning right now?','Complete Data Analyst Bootcamp'],['What course is he currently taking?','Section 13: SQL basic questions'],['Is he studying anything at the moment?','on Udemy'],['Which course is he doing on Udemy?','Python, Statistics, SQL Server, Power BI'],['Is he upskilling?','View the course'],['What is Sahil learning these days','Complete Data Analyst Bootcamp']].forEach(function(q){var r=routeLearn(q[0]),out=plain(r.a||'');var ok=out.indexOf(q[1])>=0;console.log((ok?'PASS ':'FAIL ')+'[learning strip set up] '+q[0]+(ok?'':'  -> '+out.slice(0,160)));if(!ok)bad++;CNT++});
+[['What courses has he completed?'],['What are his certifications?'],['What is his coursework?']].forEach(function(q){var r=routeLearn(q[0]),out=plain(r.a||(r.hit&&r.hit.a)||'');var ok=out.indexOf('currently taking')<0;console.log((ok?'PASS ':'FAIL ')+'[not mistaken for the learning question] '+q[0]+(ok?'':'  -> '+out.slice(0,120)));if(!ok)bad++;CNT++});
+(function(){var r=route('What is he learning right now?'),out=plain(r.a||'');var ok=out.indexOf("doesn't list a course")>=0;console.log((ok?'PASS ':'FAIL ')+'[no learning data] honest fallback'+(ok?'':'  -> '+out));if(!ok)bad++;CNT++})();
 console.log(bad?bad+' checks failed':'All '+(T.length+CNT)+' questions passed');process.exit(bad?1:0);
