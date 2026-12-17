@@ -13,13 +13,18 @@ var RES_AVAIL=null;
 (function(){var L=window.LEARNING,sec=$('#learning'),box=$('#learning-box');if(!sec||!box)return;
  if(!L||!L.title){sec.hidden=true;return}
  var url=/^https:\/\/[^\s"'<>]+$/.test(String(L.url||''))?L.url:'',done=parseInt(L.sectionsDone,10)||0,total=parseInt(L.totalSections,10)||0,pct=(done>0&&total>=done)?Math.round(done/total*100):0;
- box.innerHTML='<div class="learn-main"><div class="learn-top"><span class="learn-pill"><i></i>Currently learning</span>'+(L.platform?'<span class="learn-plat">'+escH(L.platform)+'</span>':'')+'</div>'+
+ var ST={done:'Done',now:'In progress',next:'Up next'},CK='\u2713',steps=(L.path&&L.path.length)?L.path.map(function(p,i){var s=ST[p.state]?p.state:'next';return'<li class="'+s+'" style="--i:'+i+'"><i class="n">'+(s==='done'?CK:'')+'</i><span class="t"><b>'+escH(p.name)+'</b>'+(p.note&&s==='now'?'<em>'+escH(p.note)+'</em>':'')+'</span><span class="s">'+ST[s]+'</span></li>'}).join(''):'';
+ var dial='<div class="lc-dial"><svg class="lc-ring'+(pct?'':' deco')+'" viewBox="0 0 100 100" aria-hidden="true"><circle class="rt" cx="50" cy="50" r="44"/>'+(pct?'<circle class="rf" cx="50" cy="50" r="44" style="--p:'+(pct/100)+'"/>':'<circle class="rd" cx="50" cy="50" r="44"/>')+'</svg><b class="lc-num">'+done+'</b></div>';
+ box.innerHTML='<div class="lc-grid"><div class="lc-left"><div class="learn-top"><span class="learn-pill"><i></i>Currently learning</span>'+(L.platform?'<span class="learn-plat">'+escH(L.platform)+'</span>':'')+'</div>'+
   '<h3 class="learn-title">'+escH(L.title)+'</h3>'+
   (L.completedThrough?'<p class="learn-prog">Completed through <b>'+escH(L.completedThrough)+'</b></p>':'')+
-  (pct?'<div class="learn-bar" role="img" aria-label="'+done+' of '+total+' sections completed"><span style="--w:'+pct+'%"></span></div><p class="learn-count">'+done+' of '+total+' sections</p>':'')+
-  ((L.covers&&L.covers.length)?'<ul class="learn-tags">'+L.covers.map(function(c){return'<li>'+escH(c)+'</li>'}).join('')+'</ul>':'')+
-  '</div><div class="learn-side">'+(done?'<div class="learn-badge"><span>Section</span><b>'+done+'</b></div>':'')+(url?'<a class="pillbtn ghost" href="'+url+'" target="_blank" rel="noopener">View course</a>':'')+(L.updated?'<small>Updated '+escH(L.updated)+'</small>':'')+'</div>';
- sec.hidden=false})();
+  (done?'<div class="lc-stat">'+dial+'<div class="lc-stat-tx"><strong>'+(pct?pct+'% of the course':'Sections completed')+'</strong><span>'+(pct?done+' of '+total+' sections':'Still going, one section at a time')+'</span></div></div>':'')+
+  '<div class="lc-cta">'+(url?'<a class="pillbtn" href="'+url+'" target="_blank" rel="noopener">View course</a>':'')+(L.updated?'<small>Updated '+escH(L.updated)+'</small>':'')+'</div></div>'+
+  '<div class="lc-right">'+(steps?'<p class="lc-cap">Course path</p><ol class="lc-path" aria-label="Course path">'+steps+'</ol>':((L.covers&&L.covers.length)?'<p class="lc-cap">What it covers</p><ul class="learn-tags">'+L.covers.map(function(c){return'<li>'+escH(c)+'</li>'}).join('')+'</ul>':''))+'</div></div>';
+ sec.hidden=false;
+ var num=box.querySelector('.lc-num');
+ function go(){box.classList.add('go');if(!num||calm||!window.requestAnimationFrame)return;var t0=null;num.textContent='0';requestAnimationFrame(function step(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/1200);num.textContent=Math.round(done*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)})}
+ if(calm||!('IntersectionObserver' in window))box.classList.add('go');else{var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){go();io.disconnect()}})},{threshold:.25});io.observe(box)}})();
 function rurl(role){if(C.RESUME_URL)return C.RESUME_URL;if(!C.WORKER_URL)return'#contact';return C.WORKER_URL+'/resume'+(role?'?role='+encodeURIComponent(role):'')}
 function roleHas(r){return !!r&&(C.ROLE_RESUMES===true||!!(RES_AVAIL&&RES_AVAIL[r]))}
 $$('[data-resume]').forEach(function(a){a.href=resume;if(resume[0]!=='#'){a.target='_blank';a.rel='noopener'}});
