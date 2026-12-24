@@ -1,22 +1,63 @@
-// "Currently learning" strip. Edit this file whenever your progress changes, then commit and push.
-// Everything shown in the strip comes from here. Delete the whole object (or the file) to hide the strip.
+// "Currently learning" panel. Edit this file whenever your progress changes, then commit and push.
+// Everything shown in the panel comes from here. Delete the whole object (or the file) to hide the panel.
 window.LEARNING = {
   title: "Complete Data Analyst Bootcamp: From Basics to Advanced",
   platform: "Udemy",
   url: "https://www.udemy.com/course/complete-data-analyst-bootcamp-from-basics-to-advanced",
-  completedThrough: "Section 13: SQL basic questions",   // the last section you finished
-  sectionsDone: 13,                                       // the big animated number
-  totalSections: 0,                                       // add the course's total number of sections to turn the ring into a real progress ring (0 = decorative ring)
-  // The course path shown on the right. state: "done", "now" (you are here) or "next". "note" is shown under the current step.
-  path: [
-    { name: "Python",              state: "done" },
-    { name: "Statistics",          state: "done" },
-    { name: "Feature engineering", state: "done" },
-    { name: "EDA",                 state: "done" },
-    { name: "SQL Server",          state: "now",  note: "Section 13: SQL basic questions" },
-    { name: "Power BI",            state: "next" },
-    { name: "Capstone projects",   state: "next" }
-  ],
-  covers: ["Python", "Statistics", "Feature engineering", "EDA", "SQL Server", "Power BI"],   // used by the chat assistant, and as chips if no path is given
-  updated: "Nov 2026"                                     // shown as "Updated Nov 2026"; change it when you edit
+  sectionsDone: 22,                          // the last section you FINISHED. This is the only number you need to change as you progress
+  completedThrough: "Section 22: DAX",       // shown as "Completed through ..."
+  currentSection: 23,                        // optional: the section you are on now (shown as "In progress"). Defaults to sectionsDone + 1
+  updated: "Dec 2026",                       // shown as "Updated Dec 2026"; change it when you edit
+  covers: ["Python", "Statistics", "Feature engineering", "EDA", "SQL Server", "Power BI", "Excel", "Tableau", "Snowflake and AWS", "GenAI for data analytics"],   // used by the chat assistant
+  // Every section of the course, in order. Sections up to sectionsDone show as Done, the current one as In progress, the rest as Up next.
+  sections: [
+    "Introduction To The Course",
+    "Getting Started With Python",
+    "Complete Python With Important Libraries",
+    "Data Analysis With Python",
+    "Getting Started With Statistics",
+    "Descriptive Statistics",
+    "Probability Distribution Function And Types Of Distribution",
+    "Inferential Stats And Hypothesis Testing",
+    "Feature Engineering With Python",
+    "Exploratory Data Analysis",
+    "SQL: Course Introduction & Overview",
+    "Microsoft SQL Server Basics",
+    "SQL Basics Questions",
+    "SQL Assignments",
+    "SQL Functions",
+    "Advanced SQL",
+    "SQL Important Interview Questions",
+    "Power BI Course Introduction",
+    "Introduction To Power BI",
+    "Data Visualization",
+    "Power Query Editor",
+    "DAX",
+    "Power BI Project 1: Sales Data Analysis",
+    "Power BI Project 2: Insurance Data Analysis",
+    "Power BI Project 3: UPI Transactions Data Analysis",
+    "Miscellaneous Section Power BI",
+    "Getting Started With Microsoft Excel",
+    "Excel Dashboard 1",
+    "Excel Dashboard 2",
+    "Power Query Editor (MS Excel)",
+    "Excel Activity (Importing Data From SQL Server)",
+    "Tableau",
+    "Tableau Dashboard 1",
+    "Tableau Dashboard 2",
+    "Tableau Prep Builder",
+    "SQL + Tableau Project (Student Depression Data Analysis)",
+    "Snowflake",
+    "Connecting Snowflake To Power BI & Tableau",
+    "AWS + Snowflake + Power BI Project",
+    "AWS + Snowflake + Tableau Project",
+    "New End-to-End Power BI Project 1 (Data Source: Dataflow)",
+    "New End-to-End Power BI Project 2 (MySQL Database & SQL Server)",
+    "New End-to-End Power BI Project 3 (Google BigQuery)",
+    "New End-to-End Power BI Project 4 (Azure SQL Database)",
+    "Projects Using AI Tools",
+    "New Power BI Project Using AI Tools",
+    "Creating GitHub Account & Uploading Power BI Projects To GitHub",
+    "Prompt Engineering And Gen AI For Data Analytics"
+  ]
 };
