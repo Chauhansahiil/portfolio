@@ -66,6 +66,8 @@ Work authorisation: for jobs in India he needs no visa or sponsorship; for jobs 
 
 LEARNING AND CERTIFICATION
 Sahil completed the Udemy course "Complete Data Analyst Bootcamp: From Basics to Advanced" (all 48 sections; taught by Krish Naik, Jayant Topnani and KRISHAI Technologies). Languages: Python, SQL, DAX. Python libraries: Pandas, NumPy, Matplotlib, Seaborn, scikit-learn. Tools: SQL Server, Power BI, Power Query, Excel, Tableau, Tableau Prep, Snowflake, AWS, MySQL, BigQuery, Azure SQL, GitHub. Topics: data cleaning, EDA, descriptive and inferential statistics, probability, feature engineering, advanced SQL, data visualization, generative AI for data analytics. The course projects were guided projects. The start and completion dates are not listed.
+Course sections: 1-4 introduction and Python; 5-8 statistics; 9-10 feature engineering and EDA; 11-17 SQL; 18-26 Power BI; 27-31 Excel; 32-36 Tableau; 37-40 Snowflake and AWS; 41-44 end-to-end Power BI projects; 45-48 AI tools, GitHub and generative AI. On the website, the Learning Journey section has a Completed tab with a "View completed sections" button.
+PL-300 focus areas: prepare the data; model the data; visualize and analyze the data; manage and secure Power BI. His reason for choosing the exam and his opinion of the course are not stated.
 He is now preparing for the Microsoft PL-300 certification exam (Microsoft Power BI Data Analyst). He is NOT certified yet, no exam date is listed, and his study material for it is not listed.
 
 OTHER QUESTIONS

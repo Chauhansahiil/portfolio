@@ -64,7 +64,7 @@
 }
     </script>
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="enhance.css?v=24">
+    <link rel="stylesheet" href="enhance.css?v=25">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"/>
     <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.11/typed.min.js"></script>
@@ -117,7 +117,7 @@
             <h2 class="title">About me</h2>
             <div class="about-content">
                 <div class="column left">
-                    <img src="https://res.cloudinary.com/jchdsmi0/image/upload/v1793606410/he.jpg" alt="Sahil Chauhan">
+                    <img src="he.jpg" alt="Sahil Chauhan">
                 </div>
                 <div class="column right">
                     <span class="status-tag"><i class="fas fa-circle"></i> Open to Data, GenAI and Software roles</span>
@@ -342,9 +342,12 @@
     <section class="learning" id="learning" hidden>
         <div class="max-width">
             <h2 class="title">Learning Journey</h2>
-            <p class="learn-intro">I keep building on my degree. Here is the certification exam I am preparing for now, and the data analytics bootcamp I have completed.</p>
-            <div class="prep-card" id="learning-prep" hidden></div>
-            <div class="learn-card" id="learning-box"></div>
+            <p class="learn-intro">I keep building on my degree. Switch between the exam I am preparing for now and the data analytics bootcamp I have completed.</p>
+            <div class="lj-box" id="learning-wrap">
+                <div class="lj-tabs" id="learning-tabs" role="tablist" aria-label="Learning journey" hidden></div>
+                <div class="prep-card" id="learning-prep" role="tabpanel" hidden></div>
+                <div class="learn-card" id="learning-box" role="tabpanel"></div>
+            </div>
         </div>
     </section>
 
@@ -456,7 +459,7 @@
     <button id="ai-fab" data-open-ai aria-label="Open AI assistant"><span class="fab-orb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z" opacity=".85"/></svg></span><span class="fab-tx"><b>Ask my AI</b><small>Ctrl K</small></span></button>
     <script src="config.js"></script>
     <script src="script.js"></script>
-    <script src="learning.js?v=24"></script>
-    <script src="enhance.js?v=24"></script>
+    <script src="learning.js?v=25"></script>
+    <script src="enhance.js?v=25"></script>
 </body>
 </html>

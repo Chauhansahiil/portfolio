@@ -533,3 +533,41 @@ body.sk-open #ai-fab,body.sk-open .scroll-up-btn{display:none!important}
 .sk-note{font:400 14px/1.6 'Poppins',sans-serif;color:rgba(255,255,255,.7);margin:0 0 14px}
 .sk-dlg :focus-visible,.prep-card :focus-visible{outline:2px solid #ffb3c1;outline-offset:3px}
 @media(max-width:780px){.prep-card{grid-template-columns:1fr;gap:16px;padding:26px 22px}.pc-icon{width:64px;height:64px;border-radius:20px}.pc-icon svg{width:34px;height:34px}.pc-side{flex-direction:row;flex-wrap:wrap;justify-content:flex-start}.sk-head{padding:20px 18px 12px}.sk-tabs,.sk-body{padding-left:18px;padding-right:18px}}
+
+/* ===== v25: Learning Journey in one compact box with two tabs ===== */
+.lj-box{position:relative;isolation:isolate;overflow:hidden;max-width:980px;margin:0 auto;border-radius:32px;color:#fff;background:radial-gradient(60% 80% at 0% 0%,rgba(220,20,60,.34),transparent 65%),radial-gradient(55% 70% at 100% 100%,rgba(80,110,255,.18),transparent 65%),#140a10;box-shadow:0 40px 80px -40px rgba(220,20,60,.65)}
+.lj-box::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;z-index:3;pointer-events:none;background:conic-gradient(from var(--a),rgba(255,255,255,.08) 52%,crimson 74%,#ff8fa3 88%,rgba(255,255,255,.08));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 7s linear infinite}
+.lj-tabs{display:flex;gap:6px;width:max-content;max-width:calc(100% - 32px);margin:22px auto 0;padding:5px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.lj-tabs[hidden]{display:none}
+.lj-tabs button{display:inline-flex;align-items:center;gap:8px;font:500 14.5px 'Poppins',sans-serif;color:rgba(255,255,255,.72);cursor:pointer;padding:10px 24px;border:0;border-radius:999px;background:transparent;transition:background .3s,color .3s,box-shadow .3s}
+.lj-tabs button:hover{color:#fff;background:rgba(255,255,255,.08)}
+.lj-tabs button.on{color:#fff;background:linear-gradient(135deg,#ff3b63,crimson);box-shadow:0 12px 26px -12px crimson}
+.lj-tabs i{font-style:normal}
+.lj-tabs .dot{width:8px;height:8px;border-radius:50%;background:#ffd8a8;animation:learnPing 2s infinite}
+.lj-box .prep-card,.lj-box .learn-card{margin:0;max-width:none;border:0;border-radius:0;background:none;box-shadow:none}
+.lj-box .learn-card::before,.lj-box .learn-card::after{display:none}
+.lj-box .learn-card[hidden],.lj-box .prep-card[hidden]{display:none}
+.lj-box .prep-card{padding:30px 40px 36px;cursor:pointer}
+.lj-box [role=tabpanel]:not([hidden]){animation:ljIn .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes ljIn{from{opacity:0;transform:translateY(10px)}}
+.lj-box .lc-grid{display:grid;grid-template-columns:1fr}
+.lj-box .lc-grid.open{grid-template-columns:1fr 1fr;align-items:stretch}
+.lj-box .lc-left{display:flex;align-items:center;gap:30px;padding:28px 40px 36px}
+.lj-box .lc-info{flex:1;min-width:0}
+.lj-box .learn-title{font-size:clamp(21px,2.4vw,27px)}
+.lj-box .lc-chip{margin-bottom:0}
+.lj-box .lc-dates{margin:12px 0 0}
+.lj-box .lc-stat{flex:none;flex-direction:column;text-align:center;gap:12px;min-width:200px}
+.lj-box .lc-cta{gap:10px;margin-top:22px}
+.lj-box .lc-cta .pillbtn{font-size:14px;padding:11px 20px}
+.lj-box .lc-grid.open .lc-left{display:block}
+.lj-box .lc-grid.open .lc-stat{display:none}
+.lj-box .lc-right{position:relative;padding:24px 24px 20px 26px;border-top:1px solid rgba(255,255,255,.08)}
+.lj-box .lc-right[hidden]{display:none}
+.lj-box .lc-scroll{flex:1 1 0;min-height:300px;max-height:340px}
+.lj-box .lc-capbar{align-items:center}
+.lc-cap .lc-meta{text-transform:none;letter-spacing:0;margin-left:8px}
+.lc-close{flex:none;font:500 13px 'Poppins',sans-serif;color:#fff;cursor:pointer;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);transition:.3s}
+.lc-close:hover{background:linear-gradient(135deg,#ff3b63,crimson);border-color:transparent}
+@media(max-width:860px){.lj-box .lc-grid.open{grid-template-columns:1fr}.lj-box .lc-left{flex-direction:column;align-items:stretch;padding:24px 22px 28px;gap:20px}.lj-box .lc-stat{flex-direction:row;text-align:left;min-width:0}.lj-box .prep-card{padding:24px 22px 28px}.lj-box .lc-right{padding:20px 16px}}
+@media(max-width:480px){.lj-box{border-radius:26px}.lj-tabs button{padding:9px 16px;font-size:13.5px}.lj-box .lc-cta .pillbtn{width:100%;justify-content:center}}
