@@ -485,3 +485,51 @@ body.ai-open .scroll-up-btn{display:none!important}
 @media(max-width:860px){.lc-grid{grid-template-columns:1fr}.lc-right{border-left:0;border-top:1px solid rgba(255,255,255,.08);padding:28px 22px 22px}.lc-left{padding:32px 26px 30px}.lc-scroll{max-height:380px}.learning{padding:80px 0}}
 @media(max-width:480px){.lc-stat{padding:16px;gap:14px}.lc-dial{width:84px;height:84px}.lc-num{font-size:32px}.learn-card{border-radius:28px}.lc-chip{font-size:13.5px}.learn-intro{font-size:15.5px;margin-bottom:30px}}
 @media(prefers-reduced-motion:reduce){.learn-card:not(.go) .lc-path li{opacity:1}.lc-ring .rd,.lc-path li.now .n{animation:none!important}}
+
+/* ===== v24: exam preparation card, completed course, skills window ===== */
+.prep-card{position:relative;overflow:hidden;isolation:isolate;display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center;max-width:1080px;margin:0 auto 28px;padding:30px 34px;border-radius:32px;color:#fff;cursor:pointer;background:radial-gradient(70% 140% at 0% 0%,rgba(220,20,60,.4),transparent 60%),radial-gradient(50% 120% at 100% 100%,rgba(80,110,255,.2),transparent 60%),#150a11;border:1px solid rgba(255,59,99,.35);box-shadow:0 34px 70px -34px rgba(220,20,60,.7);transition:box-shadow .4s,border-color .3s}
+.prep-card[hidden]{display:none}
+.prep-card:hover{border-color:rgba(255,59,99,.75);box-shadow:0 44px 80px -30px crimson}
+.pc-icon{width:88px;height:88px;border-radius:28px;display:grid;place-items:center;background:linear-gradient(135deg,#ff3b63,crimson 60%,#8f0026);box-shadow:0 20px 40px -16px crimson,inset 0 1px 0 rgba(255,255,255,.3);transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+.prep-card:hover .pc-icon{transform:rotate(-8deg) scale(1.07)}
+.pc-icon svg{width:46px;height:46px;color:#fff}
+.pc-main{min-width:0}
+.pc-title{font:600 clamp(21px,2.6vw,29px)/1.25 'Ubuntu','Poppins',sans-serif;margin:12px 0 4px;color:#fff}
+.pc-sub{font:400 15px 'Poppins',sans-serif;color:rgba(255,255,255,.68);margin:0 0 16px}
+.pc-main .lc-cap{margin-bottom:8px}
+.pc-focus,.sk-chips,.sk-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.pc-focus li,.sk-chips li,.sk-list li{padding:7px 14px;border-radius:999px;font:500 13px/1.4 'Poppins',sans-serif;color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);cursor:pointer;outline:none;transition:transform .3s,background .3s,border-color .3s,box-shadow .3s}
+.pc-focus li:hover,.pc-focus li:focus-visible,.sk-chips li:hover,.sk-chips li:focus-visible,.sk-list li:hover,.sk-list li:focus-visible{transform:translateY(-3px);background:linear-gradient(135deg,#ff3b63,crimson);border-color:transparent;box-shadow:0 12px 24px -10px crimson}
+.pc-side{display:flex;flex-direction:column;align-items:center;gap:12px}
+.pc-state{font:500 13px 'Poppins',sans-serif;color:#ffd8a8;cursor:pointer;padding:8px 16px;border-radius:999px;background:rgba(255,180,84,.14);border:1px solid rgba(255,180,84,.55);transition:.3s}
+.pc-state:hover{transform:translateY(-3px);background:rgba(255,180,84,.28)}
+.pc-side .pillbtn{font-size:14.5px;padding:11px 22px}
+.learn-pill.ok{color:#bff5d1;background:rgba(74,222,128,.14);border-color:rgba(74,222,128,.5)}
+.learn-pill.ok i{background:#4ade80;animation:none}
+.lc-dates{display:flex;flex-wrap:wrap;gap:8px;margin:-12px 0 20px}
+.lc-dates span{font:400 13px 'Poppins',sans-serif;color:rgba(255,255,255,.75);padding:6px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.16)}
+.lc-cta .pillbtn{cursor:pointer}
+.sk-back{position:fixed;inset:0;z-index:100001;background:rgba(8,4,8,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:none}
+.sk-dlg{position:fixed;z-index:100002;left:50%;top:50%;width:min(720px,calc(100% - 28px));max-height:min(640px,calc(100vh - 40px));display:none;flex-direction:column;transform:translate(-50%,-50%);border-radius:30px;color:#fff;background:radial-gradient(90% 60% at 0% 0%,rgba(220,20,60,.34),transparent 60%),#140a10;border:1px solid rgba(255,59,99,.4);box-shadow:0 40px 100px -20px #000,0 0 80px -30px crimson}
+body.sk-open{overflow:hidden}
+body.sk-open .sk-back{display:block}
+body.sk-open .sk-dlg{display:flex;animation:skIn .35s cubic-bezier(.2,1.2,.4,1)}
+body.sk-open #ai-fab,body.sk-open .scroll-up-btn{display:none!important}
+@keyframes skIn{from{opacity:0;transform:translate(-50%,-46%) scale(.95)}}
+.sk-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:24px 26px 14px}
+.sk-eye{font:500 12px 'Poppins',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#ff8fa3;margin:0 0 4px}
+.sk-head h3{font:600 20px/1.3 'Ubuntu','Poppins',sans-serif;margin:0;color:#fff}
+.sk-x{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font-size:22px;line-height:1;cursor:pointer;transition:.3s}
+.sk-x:hover{background:linear-gradient(135deg,#ff3b63,crimson);border-color:transparent;transform:rotate(90deg)}
+.sk-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:0 26px 16px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sk-tabs button{font:500 13.5px 'Poppins',sans-serif;color:rgba(255,255,255,.75);cursor:pointer;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:none;transition:.3s}
+.sk-tabs button:hover{border-color:#ff8fa3;color:#fff}
+.sk-tabs button.on{background:linear-gradient(135deg,#ff3b63,crimson);border-color:transparent;color:#fff}
+.sk-body{overflow-y:auto;padding:18px 26px 28px;scrollbar-width:thin;scrollbar-color:rgba(255,59,99,.6) transparent}
+.sk-body h4{font:500 13px 'Poppins',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55);margin:16px 0 10px}
+.sk-body h4:first-child{margin-top:0}
+.sk-list{flex-direction:column;align-items:stretch}
+.sk-list li{border-radius:16px}
+.sk-note{font:400 14px/1.6 'Poppins',sans-serif;color:rgba(255,255,255,.7);margin:0 0 14px}
+.sk-dlg :focus-visible,.prep-card :focus-visible{outline:2px solid #ffb3c1;outline-offset:3px}
+@media(max-width:780px){.prep-card{grid-template-columns:1fr;gap:16px;padding:26px 22px}.pc-icon{width:64px;height:64px;border-radius:20px}.pc-icon svg{width:34px;height:34px}.pc-side{flex-direction:row;flex-wrap:wrap;justify-content:flex-start}.sk-head{padding:20px 18px 12px}.sk-tabs,.sk-body{padding-left:18px;padding-right:18px}}

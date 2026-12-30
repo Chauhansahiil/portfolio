@@ -1,15 +1,36 @@
-// "Currently learning" panel. Edit this file whenever your progress changes, then commit and push.
-// Everything shown in the panel comes from here. Delete the whole object (or the file) to hide the panel.
+// Learning section of the portfolio. Edit this file, then commit and push.
 window.LEARNING = {
+  // What you are preparing for now. Text only: there is deliberately no link. Delete this block to hide the card.
+  preparing: {
+    title: "Microsoft PL-300 certification exam",
+    subtitle: "Microsoft Power BI Data Analyst",
+    status: "In preparation",                 // change only when it is true (for example "Exam booked" or "Certified")
+    focus: ["Prepare the data", "Model the data", "Visualize and analyze the data", "Manage and secure Power BI"]   // Microsoft's skill areas for PL-300
+  },
+
+  // The course you completed
   title: "Complete Data Analyst Bootcamp: From Basics to Advanced",
   platform: "Udemy",
   url: "https://www.udemy.com/course/complete-data-analyst-bootcamp-from-basics-to-advanced",
-  sectionsDone: 22,                          // the last section you FINISHED. This is the only number you need to change as you progress
-  completedThrough: "Section 22: DAX",       // shown as "Completed through ..."
-  currentSection: 23,                        // optional: the section you are on now (shown as "In progress"). Defaults to sectionsDone + 1
-  updated: "Dec 2026",                       // shown as "Updated Dec 2026"; change it when you edit
-  covers: ["Python", "Statistics", "Feature engineering", "EDA", "SQL Server", "Power BI", "Excel", "Tableau", "Snowflake and AWS", "GenAI for data analytics"],   // used by the chat assistant
-  // Every section of the course, in order. Sections up to sectionsDone show as Done, the current one as In progress, the rest as Up next.
+  sectionsDone: 48,
+  currentSection: 0,
+  completedThrough: "All 48 sections completed",
+  startedOn: "",                              // for example "Sep 2026". Leave "" until you fill it in; the chat then says it is not listed
+  completedOn: "",                            // for example "Dec 2026"
+  updated: "Dec 2026",
+  courseLength: "48 sections, 542 lectures and about 89 hours of video",
+  instructors: "Krish Naik, Jayant Topnani and KRISHAI Technologies",
+  covers: ["Python", "SQL", "Power BI", "Excel", "Tableau", "Snowflake", "AWS", "Gen AI"],
+
+  // Shown in the "View skills gained" window (from the course syllabus)
+  skills: {
+    languages: ["Python", "SQL", "DAX"],
+    libraries: ["Pandas", "NumPy", "Matplotlib", "Seaborn", "scikit-learn"],
+    tools: ["SQL Server", "Power BI", "Power Query", "Microsoft Excel", "Tableau", "Tableau Prep", "Snowflake", "AWS", "MySQL", "Google BigQuery", "Azure SQL Database", "Google Colab", "VS Code", "GitHub"],
+    topics: ["Data cleaning and preprocessing", "Exploratory data analysis (EDA)", "Descriptive statistics", "Probability distributions", "Inferential statistics and hypothesis testing", "Feature engineering", "SQL functions and advanced SQL", "Data visualization and dashboards", "DAX and Power Query data transformation", "Generative AI and prompt engineering for data analytics"],
+    projects: ["Sales data analysis (Power BI)", "Insurance data analysis (Power BI)", "UPI transactions data analysis (Power BI)", "Student depression data analysis (SQL and Tableau)", "Snowflake and AWS pipelines with Power BI and Tableau", "End-to-end Power BI projects with Dataflow, MySQL, SQL Server, BigQuery and Azure SQL", "Excel dashboards"]
+  },
+
   sections: [
     "Introduction To The Course",
     "Getting Started With Python",

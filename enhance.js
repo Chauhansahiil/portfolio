@@ -9,33 +9,64 @@ function bookUrl(){var u=String(C.BOOKING_URL||'').trim();return/^https:\/\/[^\s
 (function(){var u=bookUrl();$$('[data-book]').forEach(function(a){if(u)a.href=u});$$('[data-book-wrap]').forEach(function(w){w.hidden=!u})})();
 var RES_AVAIL=null;
 
-/* ---------- currently learning panel (content lives in learning.js) ---------- */
-(function(){var L=window.LEARNING,sec=$('#learning'),box=$('#learning-box');if(!sec||!box)return;
- if(!L||!L.title){sec.hidden=true;return}
+/* ---------- learning section: exam preparation + completed course (content lives in learning.js) ---------- */
+(function(){var L=window.LEARNING,sec=$('#learning'),box=$('#learning-box'),prep=$('#learning-prep');if(!sec||!box)return;
+ var P=L&&L.preparing&&L.preparing.title?L.preparing:null;
+ if(!L||(!L.title&&!P)){sec.hidden=true;return}
  var url=/^https:\/\/[^\s"'<>]+$/.test(String(L.url||''))?L.url:'',names=(L.sections&&L.sections.length)?L.sections:null,
   total=parseInt(L.totalSections,10)||(names?names.length:0),done=parseInt(L.sectionsDone,10)||0;
  if(total&&done>total)total=0;
- var cur=parseInt(L.currentSection,10)||done+1;if(total&&cur>total)cur=0;
- var pct=(done>0&&total>=done)?Math.round(done/total*100):0,ST={done:'Done',now:'In progress',next:'Up next'},CK='\u2713';
- function rowHtml(s,lab,nm,i,note){return'<li class="'+s+'" tabindex="0" style="--i:'+i+'"><i class="n">'+(s==='done'?CK:'')+'</i><span class="t">'+(lab?'<small>'+lab+'</small>':'')+'<b>'+escH(nm)+'</b>'+(note&&s==='now'?'<em>'+escH(note)+'</em>':'')+'</span><span class="s">'+ST[s]+'</span></li>'}
- var rows='';
- if(names)rows=names.map(function(nm,i){var n=i+1;return rowHtml(n<=done?'done':(n===cur?'now':'next'),'Section '+n,nm,i)}).join('');
- else if(L.path&&L.path.length)rows=L.path.map(function(p,i){return rowHtml(ST[p.state]?p.state:'next','',p.name,i,p.note)}).join('');
+ var full=total>0&&done>=total,cur=full?0:(parseInt(L.currentSection,10)||done+1);if(total&&cur>total)cur=0;
+ var pct=(done>0&&total>=done)?Math.round(done/total*100):0,ST={done:'Done',now:'In progress',next:'Up next'},CK='\u2713',K=L.skills||{};
+ function chips(a,cls){return'<ul class="'+cls+'">'+(a||[]).map(function(x){return'<li tabindex="0">'+escH(x)+'</li>'}).join('')+'</ul>'}
+ /* exam card: text only, no outside link */
+ if(prep){if(P){prep.innerHTML='<div class="pc-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/><path d="M9.5 9l1.8 1.8L14.8 7.4"/></svg></div><div class="pc-main"><span class="learn-pill" tabindex="0"><i></i>Now preparing for exam</span><h3 class="pc-title">'+escH(P.title)+'</h3>'+(P.subtitle?'<p class="pc-sub">'+escH(P.subtitle)+'</p>':'')+((P.focus&&P.focus.length)?'<p class="lc-cap">Exam focus areas</p>'+chips(P.focus,'pc-focus'):'')+'</div><div class="pc-side">'+(P.status?'<button type="button" class="pc-state" data-open="exam">'+escH(P.status)+'</button>':'')+'<button type="button" class="pillbtn ghost" data-open="exam">View exam focus</button></div>';prep.hidden=false}else prep.hidden=true}
+ /* completed course panel */
+ if(!L.title){box.hidden=true}else{
+ function rowHtml(s,n,nm,i){return'<li class="'+s+'" tabindex="0" style="--i:'+i+'"><i class="n">'+(s==='done'?CK:'')+'</i><span class="t"><small>Section '+n+'</small><b>'+escH(nm)+'</b></span><span class="s">'+ST[s]+'</span></li>'}
+ var rows=names?names.map(function(nm,i){var n=i+1;return rowHtml(n<=done?'done':(n===cur?'now':'next'),n,nm,i)}).join(''):'';
  var dial='<div class="lc-dial"><svg class="lc-ring'+(pct?'':' deco')+'" viewBox="0 0 100 100" aria-hidden="true"><circle class="rt" cx="50" cy="50" r="44"/>'+(pct?'<circle class="rf" cx="50" cy="50" r="44" style="--p:'+(pct/100)+'"/>':'<circle class="rd" cx="50" cy="50" r="44"/>')+'</svg><b class="lc-num">'+done+'</b></div>';
- box.innerHTML='<div class="lc-grid"><div class="lc-left"><div class="learn-top"><span class="learn-pill" tabindex="0"><i></i>Currently learning</span>'+(L.platform?(url?'<a class="learn-plat" href="'+url+'" target="_blank" rel="noopener">'+escH(L.platform)+'</a>':'<span class="learn-plat" tabindex="0">'+escH(L.platform)+'</span>'):'')+'</div>'+
+ var hasSkills=['languages','libraries','tools','topics','projects'].some(function(k){return K[k]&&K[k].length});
+ box.innerHTML='<div class="lc-grid"><div class="lc-left"><div class="learn-top"><span class="learn-pill'+(full?' ok':'')+'" tabindex="0"><i></i>'+(full?'Course completed':'Currently learning')+'</span>'+(L.platform?(url?'<a class="learn-plat" href="'+url+'" target="_blank" rel="noopener">'+escH(L.platform)+'</a>':'<span class="learn-plat" tabindex="0">'+escH(L.platform)+'</span>'):'')+'</div>'+
   '<h3 class="learn-title">'+(url?'<a href="'+url+'" target="_blank" rel="noopener">'+escH(L.title)+'<span class="ext" aria-hidden="true">\u2197</span></a>':escH(L.title))+'</h3>'+
-  (L.completedThrough?'<button type="button" class="lc-chip" data-jump="done">Completed through <b>'+escH(L.completedThrough)+'</b></button>':'')+
-  (done?'<div class="lc-stat" role="button" tabindex="0" data-jump="now">'+dial+'<div class="lc-stat-tx"><strong>'+(pct?pct+'% of the course':'Sections completed')+'</strong><span>'+(pct?done+' of '+total+' sections':'Still going, one section at a time')+'</span></div></div>':'')+
-  '<div class="lc-cta">'+(url?'<a class="pillbtn" href="'+url+'" target="_blank" rel="noopener">View course</a>':'')+(L.updated?'<span class="lc-upd" tabindex="0">Updated '+escH(L.updated)+'</span>':'')+'</div></div>'+
-  '<div class="lc-right">'+(rows?'<div class="lc-capbar"><p class="lc-cap">Course path</p><span class="lc-meta">'+(names?names.length+' sections':'')+'</span></div><div class="lc-scroll"><ol class="lc-path" aria-label="Course path">'+rows+'</ol></div>':((L.covers&&L.covers.length)?'<p class="lc-cap">What it covers</p><ul class="learn-tags">'+L.covers.map(function(c){return'<li>'+escH(c)+'</li>'}).join('')+'</ul>':''))+'</div></div>';
+  (L.completedThrough?'<button type="button" class="lc-chip" data-jump="done">'+(full?escH(L.completedThrough):'Completed through <b>'+escH(L.completedThrough)+'</b>')+'</button>':'')+
+  ((L.startedOn||L.completedOn)?'<p class="lc-dates">'+(L.startedOn?'<span tabindex="0">Started '+escH(L.startedOn)+'</span>':'')+(L.completedOn?'<span tabindex="0">Completed '+escH(L.completedOn)+'</span>':'')+'</p>':'')+
+  (done?'<div class="lc-stat" role="button" tabindex="0" data-jump="now">'+dial+'<div class="lc-stat-tx"><strong>'+(pct?pct+'% of the course':'Sections completed')+'</strong><span>'+(pct?done+' of '+total+' sections':'')+'</span></div></div>':'')+
+  '<div class="lc-cta">'+(hasSkills?'<button type="button" class="pillbtn" data-open="lang">View skills gained</button>':'')+(url?'<a class="pillbtn ghost" href="'+url+'" target="_blank" rel="noopener">View course</a>':'')+(L.updated?'<span class="lc-upd" tabindex="0">Updated '+escH(L.updated)+'</span>':'')+'</div></div>'+
+  '<div class="lc-right">'+(rows?'<div class="lc-capbar"><p class="lc-cap">Course path</p><span class="lc-meta">'+names.length+' sections</span></div><div class="lc-scroll"><ol class="lc-path" aria-label="Course path">'+rows+'</ol></div>':((L.covers&&L.covers.length)?'<p class="lc-cap">What it covers</p>'+chips(L.covers,'learn-tags'):''))+'</div></div>';
+ box.hidden=false}
  sec.hidden=false;
+ /* skills window */
+ var back,dlg,body,lastFocus,TABS=[];
+ if((K.languages&&K.languages.length)||(K.libraries&&K.libraries.length)||(K.tools&&K.tools.length))TABS.push(['lang','Languages & tools']);
+ if(K.topics&&K.topics.length)TABS.push(['topics','Topics']);
+ if(K.projects&&K.projects.length)TABS.push(['projects','Course projects']);
+ if(P&&P.focus&&P.focus.length)TABS.push(['exam','PL-300 focus']);
+ function group(t,a){return(a&&a.length)?'<h4>'+t+'</h4>'+chips(a,'sk-chips'):''}
+ function panel(id){if(id==='lang')return group('Languages',K.languages)+group('Python libraries',K.libraries)+group('Tools & platforms',K.tools);
+  if(id==='topics')return group('Topics covered',K.topics);
+  if(id==='projects')return'<p class="sk-note">Guided projects built during the course.</p>'+chips(K.projects,'sk-list');
+  return'<p class="sk-note">'+escH(P.title)+(P.subtitle?': '+escH(P.subtitle):'')+'. Status: '+escH(P.status||'In preparation')+'.</p>'+group('Exam focus areas',P.focus)}
+ function show(id){var tabs=dlg.querySelectorAll('.sk-tabs button');Array.prototype.forEach.call(tabs,function(b){var on=b.getAttribute('data-tab')===id;b.setAttribute('aria-selected',on?'true':'false');b.classList.toggle('on',on)});body.innerHTML=panel(id);body.scrollTop=0}
+ function build(){if(dlg)return;back=document.createElement('div');back.className='sk-back';dlg=document.createElement('div');dlg.className='sk-dlg';dlg.setAttribute('role','dialog');dlg.setAttribute('aria-modal','true');dlg.setAttribute('aria-labelledby','sk-title');
+  dlg.innerHTML='<div class="sk-head"><div><p class="sk-eye">Skills gained</p><h3 id="sk-title">'+escH(L.title||(P&&P.title))+'</h3></div><button type="button" class="sk-x" aria-label="Close">\u00d7</button></div><div class="sk-tabs" role="tablist">'+TABS.map(function(t){return'<button type="button" role="tab" data-tab="'+t[0]+'">'+escH(t[1])+'</button>'}).join('')+'</div><div class="sk-body"></div>';
+  body=dlg.querySelector('.sk-body');document.body.appendChild(back);document.body.appendChild(dlg);
+  back.onclick=close;dlg.querySelector('.sk-x').onclick=close;
+  dlg.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-tab]');if(b)show(b.getAttribute('data-tab'))});
+  dlg.addEventListener('keydown',function(ev){if(ev.key==='Escape'){ev.stopPropagation();close();return}if(ev.key!=='Tab')return;var f=dlg.querySelectorAll('button,[tabindex="0"]'),a=f[0],z=f[f.length-1];if(ev.shiftKey&&document.activeElement===a){ev.preventDefault();z.focus()}else if(!ev.shiftKey&&document.activeElement===z){ev.preventDefault();a.focus()}})}
+ function open(id){if(!TABS.length)return;build();if(!TABS.some(function(t){return t[0]===id}))id=TABS[0][0];lastFocus=document.activeElement;show(id);document.body.classList.add('sk-open');dlg.querySelector('.sk-x').focus()}
+ function close(){document.body.classList.remove('sk-open');if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+ document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&document.body.classList.contains('sk-open'))close()});
+ if(prep)prep.addEventListener('click',function(){if(P)open('exam')});
+ if(prep)prep.addEventListener('keydown',function(ev){if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches&&ev.target.matches('.pc-focus li,.learn-pill')){ev.preventDefault();open('exam')}});
+ /* course panel behaviour */
  var num=box.querySelector('.lc-num'),sc=box.querySelector('.lc-scroll'),list=box.querySelectorAll('.lc-path li');
  function center(li,smooth){if(!sc||!li)return;var top=li.offsetTop-(sc.clientHeight-li.offsetHeight)/2;if(sc.scrollTo)sc.scrollTo({top:top,behavior:smooth&&!calm?'smooth':'auto'});else sc.scrollTop=top}
  function flash(li){li.classList.remove('flash');void li.offsetWidth;li.classList.add('flash');setTimeout(function(){li.classList.remove('flash')},1500)}
  function jump(kind,quiet){var n=kind==='done'?done:(cur||done),li=list[n-1];if(!li)return;center(li,!quiet);if(!quiet)flash(li)}
- box.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-jump]');if(t){jump(t.getAttribute('data-jump'));return}var li=ev.target.closest&&ev.target.closest('.lc-path li');if(li){center(li,true);flash(li)}});
+ box.addEventListener('click',function(ev){var o=ev.target.closest&&ev.target.closest('[data-open]');if(o){open(o.getAttribute('data-open'));return}var t=ev.target.closest&&ev.target.closest('[data-jump]');if(t){jump(t.getAttribute('data-jump'));return}var li=ev.target.closest&&ev.target.closest('.lc-path li');if(li){center(li,true);flash(li)}});
  box.addEventListener('keydown',function(ev){if(ev.key!=='Enter'&&ev.key!==' ')return;var t=ev.target;if(t&&t.matches&&t.matches('[data-jump],.lc-path li')){ev.preventDefault();t.click()}});
- function go(){box.classList.add('go');jump('now',true);if(!num||calm||!window.requestAnimationFrame)return;var t0=null;num.textContent='0';requestAnimationFrame(function step(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/1200);num.textContent=Math.round(done*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)})}
+ function go(){box.classList.add('go');if(cur)jump('now',true);if(!num||calm||!window.requestAnimationFrame)return;var t0=null;num.textContent='0';requestAnimationFrame(function step(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/1200);num.textContent=Math.round(done*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)})}
  if(calm||!('IntersectionObserver' in window))go();else{var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){go();io.disconnect()}})},{threshold:.25});io.observe(box)}})();
 function rurl(role){if(C.RESUME_URL)return C.RESUME_URL;if(!C.WORKER_URL)return'#contact';return C.WORKER_URL+'/resume'+(role?'?role='+encodeURIComponent(role):'')}
 function roleHas(r){return !!r&&(C.ROLE_RESUMES===true||!!(RES_AVAIL&&RES_AVAIL[r]))}
@@ -62,12 +93,12 @@ var orbs=[];
 secs.forEach(function(s){var el=$(s);if(!el)return;['a','b'].forEach(function(k,i){var o=document.createElement('i');o.className='orb '+k;el.insertBefore(o,el.firstChild);orbs.push({o:o,s:el,v:i?.12:-.1})})});
 
 /* glare + tilt on cards */
-var cards='.services .serv-content .card,.cert-card,.experience-item,.edu-row,.course-panel,.about .about-content .left img,.contact .right form,.learn-card';
+var cards='.services .serv-content .card,.cert-card,.experience-item,.edu-row,.course-panel,.about .about-content .left img,.contact .right form,.learn-card,.prep-card';
 $$(cards).forEach(function(el){
   if(el.tagName==='IMG')return;
   el.classList.add('fx');var g=document.createElement('span');g.className='glare';el.appendChild(g);
   el.addEventListener('pointermove',function(e){var r=el.getBoundingClientRect();el.style.setProperty('--mx',(e.clientX-r.left)+'px');el.style.setProperty('--my',(e.clientY-r.top)+'px');
-    if(fine&&!calm&&!el.matches('form,.edu-row,.learn-card')){var px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;el.classList.add('tilting');el.style.transform='perspective(900px) rotateY('+px*8+'deg) rotateX('+(-py*8)+'deg) scale(1.02)'}});
+    if(fine&&!calm&&!el.matches('form,.edu-row,.learn-card,.prep-card')){var px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;el.classList.add('tilting');el.style.transform='perspective(900px) rotateY('+px*8+'deg) rotateX('+(-py*8)+'deg) scale(1.02)'}});
   el.addEventListener('pointerleave',function(){el.classList.remove('tilting');el.style.transform='';});
 });
 
@@ -89,7 +120,7 @@ if(fine&&!calm)$$('.home-content a,.about-btns a,.button-area button').forEach(f
 if(!calm&&'IntersectionObserver'in window){
   var map=[['section .title','rv'],['.about .left','rv rv-l'],['.about .right','rv rv-r'],['.experience-item:nth-child(odd)','rv rv-l'],['.experience-item:nth-child(even)','rv rv-r'],
    ['.services .card','rv'],['.skills .column .text,.skills .column>p','rv'],['.group-label','rv rv-l'],['.tools','rv'],['.cert-card','rv'],['.edu-row:nth-child(odd)','rv rv-l'],['.edu-row:nth-child(even)','rv rv-r'],
-   ['.course-head,.course-sub','rv'],['.learn-card','rv'],['.course-panel li','rv'],['.course-panel','rv'],['.contact .column.left','rv rv-l'],['.contact .column.right','rv rv-r']];
+   ['.course-head,.course-sub','rv'],['.learn-card','rv'],['.prep-card','rv'],['.course-panel li','rv'],['.course-panel','rv'],['.contact .column.left','rv rv-l'],['.contact .column.right','rv rv-r']];
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var el=e.target;el.classList.add('in');io.unobserve(el);
     setTimeout(function(){el.classList.remove('rv','rv-l','rv-r','in');el.style.removeProperty('--d')},1700)}})},{threshold:.15,rootMargin:'0px 0px -6% 0px'});
   map.forEach(function(m){$$(m[0]).forEach(function(el,i){var kids=el.parentNode.children,idx=[].indexOf.call(kids,el);el.className+=' '+m[1];el.style.setProperty('--d',Math.min(idx,5)*.12+'s');io.observe(el)})})}
@@ -270,7 +301,7 @@ var SKILLDATA=null;
   var lg=t.match(/\b(german|french|spanish|japanese|mandarin|arabic|dutch)\b/i);
   if(lg&&/fluen|proficien|required|mandatory|must|native/i.test(t))add('warn','Language: the role mentions '+esc(lg[1])+'. Sahil speaks English, Hindi and Marathi, with basic German only.');
   var ce=t.match(/pl-?300|az-?900|dp-?900|dp-?203|aws certified[^.\n]{0,25}|tableau (?:desktop )?(?:specialist|certified|certification)|google data analytics|\bpmp\b|\bcfa\b|six sigma|scrum master|cissp|\bccna\b/i);
-  if(ce)add('warn','Certification: the description mentions '+esc(ce[0].trim())+', which is not on his list (Accenture, IBM, NVIDIA and Indian Blockchain Institute).');
+  var pw=typeof window!=='undefined'&&window.LEARNING&&window.LEARNING.preparing;if(ce&&/pl-?300/i.test(ce[0])&&pw&&/pl-?300/i.test(pw.title||''))add('warn','Certification: the description mentions PL-300. Sahil is preparing for it but has not earned it yet.');else if(ce)add('warn','Certification: the description mentions '+esc(ce[0].trim())+', which is not on his list (Accenture, IBM, NVIDIA and Indian Blockchain Institute).');
   if(/github|coding project|portfolio projects?/i.test(t)&&/apply|share|submit|send|strengthen/i.test(t))add('ok','Application: the description asks for or welcomes a GitHub link or project work. Sahil has public projects on GitHub (github.com/Chauhansahiil).');
   var un=[];if(/\bshifts?\b/i.test(t))un.push('shift timings');if(/service bond|bond period|\bbond\b/i.test(t))un.push('a service bond');if(/\btravel/i.test(t))un.push('travel');if(/case study|assignment|coding test|take-?home/i.test(t))un.push('a test or assignment');if(/time ?zones?|flexible working hours|flexible hours/i.test(t))un.push('working hours across time zones');
   if(un.length)add('info','The description mentions '+un.join(', ')+'. His portfolio does not cover this, so please ask him directly.');
@@ -381,7 +412,47 @@ var SKILLDATA=null;
 var A=function(h,t){return'<a href="'+h+'"'+(h[0]==='#'?'':' target="_blank" rel="noopener"')+'>'+t+'</a>'};
 var GH='https://github.com/Chauhansahiil',LI='https://www.linkedin.com/in/sahil-chauhan-490b0021a/';
 function escH(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
-function learnAnswer(){var L=(typeof window!=='undefined'&&window.LEARNING)||null;if(!L||!L.title)return"His portfolio doesn't list a course he is currently taking.";var u=/^https:\/\/[^\s"'<>]+$/.test(String(L.url||''))?L.url:'',dn=parseInt(L.sectionsDone,10)||0,tt=parseInt(L.totalSections,10)||(L.sections?L.sections.length:0);return"Sahil is currently taking the "+escH(L.title)+(L.platform?" on "+escH(L.platform):"")+(L.covers&&L.covers.length?", which covers "+L.covers.map(escH).join(', ')+".":".")+(L.completedThrough?" He has completed "+(dn&&tt&&tt>=dn?dn+" of "+tt+" sections, through ":"through ")+escH(L.completedThrough)+(dn&&tt&&tt>dn?", with "+(tt-dn)+" still to go":"")+".":"")+(u?" "+A(u,'View the course')+".":"")}
+var lastTopic='';
+function learnBot(q,force){var L=(typeof window!=='undefined'&&window.LEARNING)||null;if(!L)return'';
+ var s=q.toLowerCase().replace(/machine learning|deep learning|reinforcement learning/g,' ').replace(/(?:quick|fast) learner|learns? (?:quickly|fast)/g,' ');
+ var P=L.preparing&&L.preparing.title?L.preparing:null,K=L.skills||{},dn=parseInt(L.sectionsDone,10)||0,tt=parseInt(L.totalSections,10)||(L.sections?L.sections.length:0),u=/^https:\/\/[^\s"'<>]+$/.test(String(L.url||''))?L.url:'';
+ var exam=/pl[- ]?300|\bexams?\b|preparing for|microsoft (?:certification|certified)|power ?bi (?:data analyst|certification|certified)|(?:is|are) (?:he|you) certified|certified yet|certification exam/.test(s);
+ var ctx=/\b(?:course|bootcamp|udemy|learn|learned|learnt|learning|study|studied|studying|taught|teach|teaches|upskill\w*|syllabus|curriculum)\b|(?:sections?|modules?)\s+(?:(?:are|is)\s+)?(?:done|completed|finished|left|remaining)/.test(s);
+ if(!exam&&!/bootcamp|udemy/.test(s)&&/coursework|college|b\.?tech|\bdegree\b|university|school|\bhsc\b|\bsubjects\b|courses (?:has|did)/.test(s))return'';
+ if(!exam&&!ctx&&!force)return'';
+ var topic=force||(exam?'exam':'course');
+ function list(a){return(a||[]).map(escH).join(', ')}
+ var ans='';
+ if(topic==='exam'){
+  if(!P)return'';
+  var who='the '+escH(P.title)+(P.subtitle?' ('+escH(P.subtitle)+')':''),state=/certified|passed/i.test(P.status||'')?'':' He is not certified yet.',base='Sahil is preparing for '+who+'.'+state;
+  if(/\bwhen\b|\bdate\b|schedul|how soon|booked/.test(s))ans="His portfolio doesn't list an exam date. "+base;
+  else if(/how (?:is|are) (?:he|you) prepar|material|which course|prepar\w* (?:with|from|using)/.test(s))ans="His portfolio doesn't list the study material he is using for the exam. "+base;
+  else if(/certified|passed|cleared|earned|does he have|has he got|do you have/.test(s))ans=(state?'Not yet. ':'')+base;
+  else if(/what|about|cover|focus|topics?|skills?|measure|areas?|include/.test(s))ans='The exam focuses on: '+list(P.focus)+'. It is the Microsoft certification exam for Power BI data analysts. '+base;
+  else ans=base+' The exam focuses on '+list(P.focus)+'.';
+ }else{
+  if(!L.title)return'';
+  var name=escH(L.title)+(L.platform?' on '+escH(L.platform):''),full=tt&&dn>=tt,summary='Sahil '+(full?'completed':'is taking')+' the '+name+(tt?(full?', all '+tt+' sections':', '+dn+' of '+tt+' sections so far'):'')+'.';
+  var allSk=[].concat(K.languages||[],K.libraries||[],K.tools||[]),hitTool=allSk.filter(function(x){return new RegExp('(^|[^a-z])'+x.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^a-z])').test(s)});
+  var miss=s.match(/(?:learn|learned|learnt|study|studied|cover|covered|teach)\w*\s+(?:any )?(java|c\+\+|spark|docker|kubernetes|hadoop|looker|qlik|react)\b/);
+  if(/current|right now|these days|at the moment|nowadays|\bnow\b|\bnext\b/.test(s)&&/learn|study|doing|working on|next|upskill/.test(s))ans=summary+(P?' He is now preparing for the '+escH(P.title)+'.':'');
+  else if(/how long (?:is|was) the course|duration|how many (?:hours|lectures)|length of/.test(s))ans=L.courseLength?'The course has '+escH(L.courseLength)+'.':summary;
+  else if(/\bwhen\b|start|began|begin|join|enrol|\bdate\b|which (?:month|year)|how long did|took|finish(?:ed)?\b/.test(s)&&!/how (?:much|far|many)|sections?|modules?/.test(s))ans=(L.startedOn||L.completedOn)?('He'+(L.startedOn?' started the course in '+escH(L.startedOn):'')+(L.startedOn&&L.completedOn?' and':'')+(L.completedOn?' completed it in '+escH(L.completedOn):'')+'.'):"His portfolio doesn't list the start or completion date. It does show that he has "+(full?'completed all '+tt+' sections':'completed '+dn+' of '+tt+' sections')+' of the course.';
+  else if(/instructor|teacher|who (?:teaches|taught|created|made)/.test(s))ans=L.instructors?'The course is taught by '+escH(L.instructors)+'.':summary;
+  else if(/certificate/.test(s))ans="The course is shown as completed. His portfolio doesn't list a course certificate.";
+  else if(miss)ans=escH(miss[1])+" isn't listed among the course's topics.";
+  else if(hitTool.length&&!/\b(?:which|what)\b/.test(s)&&/did|does|do|has|is|was|learn|cover|teach|include|study/.test(s))ans='Yes, '+list(hitTool)+(hitTool.length>1?' are':' is')+' covered in the bootcamp he completed.';
+  else if(/project/.test(s))ans=(K.projects&&K.projects.length)?'Guided course projects included: '+list(K.projects)+'.':summary;
+  else if(/language/.test(s))ans='Languages covered: '+list(K.languages)+'.';
+  else if(/librar/.test(s))ans='Python libraries covered: '+list(K.libraries)+'.';
+  else if(/tools?|technolog|software|platforms?|stack/.test(s))ans='Technologies covered. Languages: '+list(K.languages)+'. Python libraries: '+list(K.libraries)+'. Tools and platforms: '+list(K.tools)+'.';
+  else if(/how (?:much|far)|progress|sections?|modules?|\bleft\b|remaining|how many/.test(s))ans='He has completed '+dn+' of '+tt+' sections'+(full?', the whole course.':', with '+(tt-dn)+' still to go.');
+  else if(/learn|topic|syllabus|curriculum|cover|teach|taught|stud|skills?|gain/.test(s)&&(K.topics&&K.topics.length))ans='The course covered: '+list(K.topics)+'. Main tools: '+list((K.tools||[]).slice(0,8))+'.';
+  else ans=summary+(P?' He is now preparing for the '+escH(P.title)+'.':'')+(u?' '+A(u,'View the course')+'.':'');
+ }
+ if(ans)lastTopic=topic;return ans}
+var FOLLOW=/^(?:and|also|ok(?:ay)?|so)\b.{0,40}$|^(?:what|how) about\b.{0,40}$|^(?:tell me more|more details|what else|anything else|when|and when|how long|how many|which ones?)\s*\??$|^when (?:did|will) (?:he|it|you) (?:start|finish|complete|begin|end|take)\b.{0,15}$|^how long did (?:it|he) take\b.{0,10}$|^(?:what|which) (?:tools|technologies|technology|topics|languages|libraries|projects)(?: (?:did|does|do) (?:he|it|they) (?:learn|teach|cover|use))?\s*\??$|^(?:is|does) (?:he|it) (?:certified|have it)\b.{0,10}$/i;
 function bookAnswer(kind){var u=bookUrl(),B=u?A(u,'Book a call'):'',CF=A('#contact','contact form');
  if(!u)return"Sahil doesn't have an online booking page yet, so please "+A('#contact','send a message through the contact form')+" and he will reply to arrange a time.";
  var T={
@@ -495,7 +566,6 @@ var INTENTS=[
  [/(?:when|what date|which month|how long|how many months|date|timeline|duration).{0,40}(?:project|app|system|dashboard|paper|research)|(?:project|app|system|dashboard|paper|research).{0,40}(?:when|date|timeline|duration|how long)|(?:start|started|began|begin|completed|finished).{0,40}(?:project|banking|blockchain|customer trends|dashboard)/i,"His portfolio doesn't give start or completion dates for the projects. The blockchain banking work was published as a research paper in IJIRT in December 2024 ("+A(PAPER,'read the paper')+"), and both projects are public on GitHub: "+A(GH,'github.com/Chauhansahiil')+"."],
  [/graduat|passed out|pass ?out|passout|(?:complete|completed|completing|finish|finished|finishing)\b.{0,25}(?:b\.?tech|btech|degree|engineering|college|studies)|(?:b\.?tech|btech|degree).{0,25}(?:complete|completed|finish|finished|year)|which year.{0,20}(?:b\.?tech|btech|degree|college)|year of (?:passing|graduation)|passing year|graduation year/i,"Sahil graduated in 2025. He completed his B.Tech in Artificial Intelligence at G H Raisoni College of Engineering and Management, Nagpur (2021 \u2013 2025) with a CGPA of 6.96 / 10, after scoring 77% in XII (HSC) at Sindhu College in 2021."],
  [/\bfresher\b|how many years|years of experience|how much experience|total experience|work(?:ing)? experience|full[- ]?time (?:job|experience|role)|currently (?:working|employed)|current (?:job|employer|company|status|position)|is he (?:working|employed|experienced)/i,"Sahil graduated in 2025 and is open to Data Analyst, GenAI and Software Developer roles. His portfolio lists three internships (Data Analyst at KultureHire, Full Stack Developer at Tenet and Python Programming at CodeSoft) and no full-time roles. It doesn't state his current employment status, so please ask him directly if you need that."],
- [/(?:currently|right now|these days|at the moment|nowadays)\b.{0,25}\b(?:learn\w*|study\w*|course|courses|taking|upskill\w*)|\b(?:learn\w*|study\w*)\b.{0,15}\b(?:currently|at the moment|right now)|what (?:is|are) (?:he|sahil) (?:learning|studying|taking)|which course|\budemy\b|upskill|bootcamp|(?:learning|studying) (?:right )?now|how (?:far|much).{0,30}(?:course|bootcamp)|course progress|progress (?:in|on|of) (?:the )?(?:course|bootcamp)|(?:sections?|modules?)\s+(?:(?:are|is)\s+)?(?:done|completed|finished|left|remaining)/i,learnAnswer()],
  [/e-?mail/i,"Email: chauhansahil03115@gmail.com. You can also use the "+A('#contact','contact form')+" or find him on "+A(LI,'LinkedIn')+"."],
  [/\b(?:phone|mobile|whatsapp|call(?!\s+cent))\b|contact number|home address|postal address|residential|hometown|home town/i,"His phone number isn't listed on the portfolio. You can reach him at chauhansahil03115@gmail.com, through the "+A('#contact','contact form')+", or on "+A(LI,'LinkedIn')+"."],
  [/\bage\b|how old|date of birth|\bdob\b|birthday|married|marital|\bwife\b|girlfriend|boyfriend|religion|\bcaste\b|politic|parents|\bfather\b|\bheight\b|\bweight\b/i,"Personal details like that aren't shared on Sahil's portfolio. I can help with his professional background, or you can "+A('#contact','contact him directly')+"."],
@@ -515,17 +585,21 @@ function skillQ(q){var D=SKILLDATA;if(!D)return'';
  miss.slice(0,3).forEach(function(m){p.push(m[0]+' is not on his skills list'+(m[2]?'; the closest he works with is '+m[2]:'')+'.')});
  return(hit.length?'Yes. ':'')+p.join(' ')}
 function route(q){var r=pick(TALK,q);if(r)return{a:r};
- r=bookIntent(q);if(r)return{a:r};
+ r=bookIntent(q);if(r){lastTopic='';return{a:r}}
+ r=learnBot(q);if(r)return{a:r};
+ if(lastTopic&&FOLLOW.test(q.trim())&&!/salary|notice|resume|call|contact|intern|experience|education|available|hire|portfolio/i.test(q)){r=learnBot(q,lastTopic);if(r)return{a:r}}
+ lastTopic='';
  if(gapsQ(q))return{a:GAPANS};
  r=skillQ(q);if(r)return{a:r};
  r=pick(INTENTS,q);if(r)return{a:r};
  r=future(q);if(r)return{a:r};
  var hit=match(q);
+ var W=(typeof window!=='undefined'&&window.LEARNING)||null;if(hit&&/^certification/.test(hit.k)&&W&&W.preparing&&W.preparing.title)hit={k:hit.k,det:hit.det,a:hit.a+' He is also preparing for the '+escH(W.preparing.title)+' (not certified yet).'};
  if(hit&&(hit.det||matchScore>=2)){var ans=/^resume cv/.test(hit.k)?resumeAnswer():hit.a;return{a:ans,hit:hit}}
  return{a:'',hit:hit}}
 function ask(q){q=q.trim();if(!q)return;add(q,true);var t=add('<span class="dots"><i></i><i></i><i></i></span>');
   function say(h){setTimeout(function(){t.innerHTML=h;msgs.scrollTop=msgs.scrollHeight},calm?0:300)}
-  var r=route(q);if(r.a)return say(r.a);
+  var r=route(q);if(r.a){hist.push({role:'user',content:q},{role:'assistant',content:r.a.replace(/<[^>]+>/g,'').slice(0,600)});return say(r.a)}
   var back=r.hit?r.hit.a:fallback();
   if(!AI)return say(back);
   var ctl=window.AbortController?new AbortController():null,tm=ctl?setTimeout(function(){ctl.abort()},12000):0;

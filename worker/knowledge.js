@@ -64,6 +64,10 @@ Notice period: 15 days. If the job is within his home state (Maharashtra), he ca
 Salary expectation: around 4.5 LPA, open to discussion based on the role, responsibilities and growth.
 Work authorisation: for jobs in India he needs no visa or sponsorship; for jobs outside India he would need visa sponsorship.
 
+LEARNING AND CERTIFICATION
+Sahil completed the Udemy course "Complete Data Analyst Bootcamp: From Basics to Advanced" (all 48 sections; taught by Krish Naik, Jayant Topnani and KRISHAI Technologies). Languages: Python, SQL, DAX. Python libraries: Pandas, NumPy, Matplotlib, Seaborn, scikit-learn. Tools: SQL Server, Power BI, Power Query, Excel, Tableau, Tableau Prep, Snowflake, AWS, MySQL, BigQuery, Azure SQL, GitHub. Topics: data cleaning, EDA, descriptive and inferential statistics, probability, feature engineering, advanced SQL, data visualization, generative AI for data analytics. The course projects were guided projects. The start and completion dates are not listed.
+He is now preparing for the Microsoft PL-300 certification exam (Microsoft Power BI Data Analyst). He is NOT certified yet, no exam date is listed, and his study material for it is not listed.
+
 OTHER QUESTIONS
 The website has a role switcher (Data Analyst, AI / GenAI or Software) that highlights the most relevant projects, experience and skills for that role.
 Graduation: Sahil graduated in 2025 (B.Tech in Artificial Intelligence, 2021 - 2025). He is an entry-level candidate; his portfolio lists internships and no full-time roles, and it does not state his current employment status.
