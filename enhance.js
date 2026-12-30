@@ -437,6 +437,8 @@ function learnBot(q,force){var L=(typeof window!=='undefined'&&window.LEARNING)|
  if(!exam&&!ctx&&!force)return'';
  var topic=force||(exam?'exam':'course');
  function list(a){return(a||[]).map(escH).join(', ')}
+ function when(d){return(/^\d{1,2} /.test(d)?'on ':'in ')+escH(d)}
+ var span=Date.parse(L.completedOn)-Date.parse(L.startedOn),weeks=span>0?Math.round(span/6048e5):0;
  var ans='',more=/tell me more|more detail|what else|anything else|^more\b|go on|and then|explain/.test(s);
  if(topic==='exam'){
   if(!P)return'';
@@ -466,7 +468,7 @@ function learnBot(q,force){var L=(typeof window!=='undefined'&&window.LEARNING)|
   else if(/how many projects?/.test(s))ans='The course projects are grouped as '+(K.projects||[]).length+' items: '+list(K.projects)+'.';
   else if(/current|right now|these days|at the moment|nowadays|\bnow\b|\bnext\b/.test(s)&&/learn|study|doing|working on|next|upskill/.test(s))ans=summary+(P?' He is now preparing for the '+escH(P.title)+'.':'');
   else if(/how long (?:is|was) the course|duration|how many (?:hours|lectures)|length of/.test(s))ans=L.courseLength?'The course has '+escH(L.courseLength)+'.':summary;
-  else if(/\bwhen\b|start|began|begin|join|enrol|\bdate\b|which (?:month|year)|how long did|took|finish(?:ed)?\b/.test(s)&&!/how (?:much|far|many)|sections?|modules?/.test(s))ans=(L.startedOn||L.completedOn)?('He'+(L.startedOn?' started the course in '+escH(L.startedOn):'')+(L.startedOn&&L.completedOn?' and':'')+(L.completedOn?' completed it in '+escH(L.completedOn):'')+'.'):"His portfolio doesn't list the start or completion date. It does show that he has "+(full?'completed all '+tt+' sections':'completed '+dn+' of '+tt+' sections')+' of the course.';
+  else if(/\bwhen\b|start|began|begin|join|enrol|\bdate\b|which (?:month|year)|how long did|took|finish(?:ed)?\b/.test(s)&&!/how (?:much|far|many)|sections?|modules?/.test(s))ans=(L.startedOn||L.completedOn)?('He'+(L.startedOn?' started the course '+when(L.startedOn):'')+(L.startedOn&&L.completedOn?' and':'')+(L.completedOn?' completed it '+when(L.completedOn):'')+'.'+(/how long|took/.test(s)&&weeks?' That is about '+weeks+' weeks.':'')):"His portfolio doesn't list the start or completion date. It does show that he has "+(full?'completed all '+tt+' sections':'completed '+dn+' of '+tt+' sections')+' of the course.';
   else if(/instructor|teacher|who (?:teaches|taught|created|made)/.test(s))ans=L.instructors?'The course is taught by '+escH(L.instructors)+'.':summary;
   else if(/certificate/.test(s))ans="The course is shown as completed. His portfolio doesn't list a course certificate.";
   else if(miss)ans=escH(miss[1])+" isn't listed among the course's topics.";

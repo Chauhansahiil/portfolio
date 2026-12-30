@@ -15,8 +15,8 @@ window.LEARNING = {
   sectionsDone: 48,
   currentSection: 0,
   completedThrough: "All 48 sections completed",
-  startedOn: "",                              // for example "Sep 2026". Leave "" until you fill it in; the chat then says it is not listed
-  completedOn: "",                            // for example "Dec 2026"
+  startedOn: "12 Nov 2026",                    // day month year
+  completedOn: "20 Dec 2026",
   updated: "Dec 2026",
   courseLength: "48 sections, 542 lectures and about 89 hours of video",
   instructors: "Krish Naik, Jayant Topnani and KRISHAI Technologies",
