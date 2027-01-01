@@ -28,6 +28,31 @@ function limited(req) {
   return false;
 }
 
+// ---------- new-message alerts ----------
+// Each channel is optional and switches on when its secrets exist:
+//   Telegram: TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID
+//   Email:    RESEND_API_KEY + ALERT_EMAIL (ALERT_EMAIL = the address of your Resend account)
+async function post(url, headers, body) {
+  try {
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body), signal: AbortSignal.timeout(6000) });
+    if (!r.ok) console.log("alert failed", new URL(url).hostname, r.status);   // never log the URL: it holds the bot token
+    return r.ok;
+  } catch (e) { console.log("alert failed", new URL(url).hostname); return false; }
+}
+async function notify(env, m, saved) {
+  const subject = "New portfolio message from " + m.name.replace(/\s+/g, " ");
+  const text = [subject, "", "Name: " + m.name, "Email: " + m.email, "Phone: " + (m.phone || "not given"), "", m.message,
+    ...(saved ? [] : ["", "WARNING: this message was NOT saved to your Google Sheet. Keep this copy."])].join("\n");
+  const jobs = [];
+  if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID)   // plain text, so nothing a visitor types is treated as formatting
+    jobs.push(post("https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/sendMessage", {},
+      { chat_id: env.TELEGRAM_CHAT_ID, text: text.slice(0, 4000), link_preview_options: { is_disabled: true } }));
+  if (env.RESEND_API_KEY && env.ALERT_EMAIL)
+    jobs.push(post("https://api.resend.com/emails", { Authorization: "Bearer " + env.RESEND_API_KEY },
+      { from: "Portfolio <onboarding@resend.dev>", to: [env.ALERT_EMAIL], reply_to: m.email, subject, text }));
+  return (await Promise.all(jobs)).some(Boolean);
+}
+
 const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
 
 export default {
@@ -70,13 +95,24 @@ export default {
       const phone = String(b.phone || "").replace(/\D/g, ""), message = String(b.message || "").trim();
       if (name.length < 2 || name.length > 60 || !EMAIL_RE.test(email) || email.length > 100 ||
           phone.length > 10 || !message || message.length > 3000) return reply({ error: "invalid input" }, 400);
-      const headers = { "Content-Type": "application/json", "Accept": "application/json" };
-      if (env.SHEETDB_TOKEN) headers.Authorization = "Bearer " + env.SHEETDB_TOKEN;
-      const r = await fetch(env.SHEETDB_URL, {
-        method: "POST", headers,
-        body: JSON.stringify({ data: [{ "Name": name, "Email": email, "Phone No.": phone, "Message": message }] })
-      });
-      return r.ok ? reply({ ok: true }) : reply({ error: "upstream" }, 502);
+      if (limited(req)) return reply({ error: "slow down" }, 429);
+      let saved = false;
+      try {
+        const headers = { "Content-Type": "application/json", "Accept": "application/json" };
+        if (env.SHEETDB_TOKEN) headers.Authorization = "Bearer " + env.SHEETDB_TOKEN;
+        const r = await fetch(env.SHEETDB_URL, {
+          method: "POST", headers,
+          body: JSON.stringify({ data: [{ "Name": name, "Email": email, "Phone No.": phone, "Message": message }] })
+        });
+        saved = r.ok;
+      } catch (e) { console.log("sheet save failed"); }
+      const alerted = await notify(env, { name, email, phone, message }, saved);
+      // the visitor sees success if the message reached you by any route
+      return saved || alerted ? reply({ ok: true }) : reply({ error: "upstream" }, 502);
+    }
+    if (url.pathname === "/alerts-status" && req.method === "GET") {
+      // true/false only, never the secrets
+      return reply({ telegram: !!(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID), email: !!(env.RESEND_API_KEY && env.ALERT_EMAIL) });
     }
     if (url.pathname === "/ai-status" && req.method === "GET") {
       if (!env.AI) return reply({ ok: false, error: "AI binding missing. Run npx wrangler deploy from the worker folder." }, 503);
